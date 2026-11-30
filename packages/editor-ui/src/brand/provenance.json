@@ -1,0 +1,15 @@
+{
+  "owner": "Prompthon",
+  "assets": [
+    {
+      "file": "prompthon-community-logo-light.png",
+      "source": "prompthon-community/apps/web/public/img/prompthon-community-logo-light.png",
+      "sha256": "3f440b0cadea67878ff8f3e189ea409d03ffce92319dc5af20bdb63fd2a8ad26"
+    },
+    {
+      "file": "prompthon-community-logo-dark.png",
+      "source": "prompthon-community/apps/web/public/img/prompthon-community-logo-dark.png",
+      "sha256": "e1436af49ae7aa2295a68753559b8d729857805df0e3dd870f60a73bfd5de572"
+    }
+  ]
+}

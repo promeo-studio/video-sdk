@@ -1,0 +1,32 @@
+{
+  "name": "@prompthon/video-studio-core",
+  "version": "0.1.0",
+  "type": "module",
+  "license": "Apache-2.0",
+  "files": [
+    "dist",
+    "LICENSE",
+    "README.md"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    }
+  },
+  "sideEffects": false,
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@prompthon/video-contracts": "workspace:^"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/promeo-studio/video-sdk.git",
+    "directory": "packages/studio-core"
+  },
+  "homepage": "https://promeo.app/"
+}

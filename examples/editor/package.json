@@ -1,0 +1,19 @@
+{
+  "name": "promeo-editor-example",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "vite build",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "react": "19.2.0",
+    "react-dom": "19.2.0",
+    "@prompthon/video-editor-ui": "workspace:*",
+    "@prompthon/video-contracts": "workspace:*"
+  },
+  "devDependencies": {
+    "vite": "^6.4.1"
+  }
+}

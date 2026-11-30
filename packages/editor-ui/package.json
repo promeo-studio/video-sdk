@@ -1,0 +1,42 @@
+{
+  "name": "@prompthon/video-editor-ui",
+  "version": "0.2.1",
+  "type": "module",
+  "license": "Apache-2.0",
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    },
+    "./styles.css": "./dist/styles.css"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json && node build-assets.mjs",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "dependencies": {
+    "@prompthon/video-studio-core": "workspace:^",
+    "@prompthon/video-contracts": "workspace:^",
+    "@prompthon/video-renderer": "workspace:^",
+    "@remotion/player": "4.0.532",
+    "remotion": "4.0.532",
+    "lucide-react": "^0.468.0",
+    "fflate": "^0.8.2"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/promeo-studio/video-sdk.git",
+    "directory": "packages/editor-ui"
+  },
+  "homepage": "https://promeo.app/"
+}

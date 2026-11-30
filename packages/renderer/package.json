@@ -1,0 +1,58 @@
+{
+  "name": "@prompthon/video-renderer",
+  "version": "0.2.0",
+  "type": "module",
+  "license": "Apache-2.0",
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    },
+    "./player": {
+      "types": "./dist/player.d.ts",
+      "import": "./dist/player.js",
+      "default": "./dist/player.js"
+    },
+    "./archive": {
+      "types": "./dist/archive.d.ts",
+      "import": "./dist/archive.js",
+      "default": "./dist/archive.js"
+    },
+    "./node": {
+      "types": "./dist/node.d.ts",
+      "import": "./dist/node.js",
+      "default": "./dist/node.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "dependencies": {
+    "fflate": "0.8.2",
+    "@prompthon/video-contracts": "workspace:^",
+    "remotion": "4.0.532",
+    "@remotion/player": "4.0.532",
+    "@remotion/lottie": "4.0.532"
+  },
+  "optionalDependencies": {
+    "@remotion/bundler": "4.0.532",
+    "@remotion/renderer": "4.0.532"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/promeo-studio/video-sdk.git",
+    "directory": "packages/renderer"
+  },
+  "homepage": "https://promeo.app/"
+}

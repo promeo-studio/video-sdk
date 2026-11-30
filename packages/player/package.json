@@ -1,0 +1,42 @@
+{
+  "name": "@prompthon/video-player",
+  "version": "0.1.0",
+  "type": "module",
+  "license": "Apache-2.0",
+  "sideEffects": false,
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    },
+    "./archive": {
+      "types": "./dist/archive.d.ts",
+      "import": "./dist/archive.js",
+      "default": "./dist/archive.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "dependencies": {
+    "@prompthon/video-contracts": "workspace:^",
+    "@prompthon/video-renderer": "workspace:^"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/promeo-studio/video-sdk.git",
+    "directory": "packages/player"
+  },
+  "homepage": "https://promeo.app/"
+}
