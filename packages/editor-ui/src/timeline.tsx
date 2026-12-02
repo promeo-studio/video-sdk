@@ -1,17 +1,20 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
-  Eye, EyeOff, Lock, Unlock, Volume2, VolumeX, Plus, Scissors, Copy, Trash2,
+  AlertTriangle, Eye, EyeOff, GripVertical, Lock, Unlock, Volume2, VolumeX, Plus, Scissors, Copy, Trash2,
   Magnet, ZoomIn, ZoomOut, Maximize, Hand, MousePointer2, MoveHorizontal, Link2, MoreHorizontal,
 } from "lucide-react";
 import {
-  segments, scenes, nodeData, parentId, VIDEO_KINDS, duration, projectData, updateNode, removeNode, studioClip,
+  segments, scenes, nodeData, duration, projectData, updateNode, removeNode, studioClip,
+  findLayerPlacementConflict, overlappingLayerSegmentIds, VideoLayerOverlapError,
   type AssetRef, type VideoDocument, type LayerData, type SegmentPlacement,
 } from "@prompthon/video-contracts";
 import { useI18n } from "./i18n.js";
 import { AssetPreview } from "./asset-preview.js";
 import { AudioMeters } from "./audio-peaks.js";
 import { patchSegments } from "./commands.js";
-import { dragClips, selectedClips, splitAt, trimWithRipple } from "./studio-commands.js";
+import { dragClips, removeDanglingTransitions, selectedClips, splitAt, trimWithRipple } from "./studio-commands.js";
+import { layerParents, timelineLayers } from "./layer-order.js";
+import { useLayerSort } from "./layer-sort.js";
 
 export type TimelineTool = "select" | "razor" | "hand";
 export type TimelineCommand = "split" | "duplicate" | "copy" | "cut" | "paste" | "delete" | "ripple-delete" |
@@ -19,6 +22,8 @@ export type TimelineCommand = "split" | "duplicate" | "copy" | "cut" | "paste" |
   "fit" | "fill" | "mirror" | "rotate" | "mute" | "reverse" | "captions" | "extract-audio";
 type Props = {
   document: VideoDocument;
+  readDocument: () => VideoDocument;
+  canEdit: boolean;
   selected: string[];
   onSelect: (ids: string[]) => void;
   onEdit: (document: VideoDocument) => void;
@@ -42,7 +47,7 @@ type Props = {
   resolveAsset: (asset: AssetRef) => Promise<string>;
   advanced: boolean;
 };
-type Marker = { frame: number; delta: number; layer: string; duration: number; edge?: "start" | "end"; snap?: number };
+type Marker = { frame: number; delta: number; layer: string; duration: number; edge?: "start" | "end"; snap?: number; invalid?: boolean };
 const actions: [TimelineCommand, string][] = [
   ["split", "Split at playhead"], ["trim-left", "Trim left"], ["trim-right", "Trim right"],
   ["copy", "Copy"], ["cut", "Cut"], ["paste", "Paste"], ["duplicate", "Duplicate"],
@@ -79,9 +84,8 @@ export function Timeline(props: Props) {
   const { all, ordered, layers, parents, grouped, offsets, total } = useMemo(() => {
     const all = segments(document.graph);
     const ordered = scenes(document.graph);
-    const layers = document.graph.issues.filter(i => i.kind === VIDEO_KINDS.layer)
-      .sort((a, b) => nodeData<LayerData>(b).order - nodeData<LayerData>(a).order);
-    const parents = new Map(layers.map(layer => [layer.id, parentId(document.graph, layer.id)]));
+    const layers = timelineLayers(document.graph);
+    const parents = layerParents(document.graph);
     const grouped = new Map<string, SegmentPlacement[]>();
     for (const clip of all) {
       const row = grouped.get(clip.layer.id);
@@ -90,6 +94,7 @@ export function Timeline(props: Props) {
     }
     return { all, ordered, layers, parents, grouped, offsets: new Map(ordered.map(s => [s.issue.id,s.startFrame])), total: duration(document.graph) };
   }, [document.graph]);
+  const overlaps = useMemo(() => overlappingLayerSegmentIds(document.graph), [document.graph]);
   const fps = projectData(document.graph).fps;
   const width = Math.max(viewport.w - label, total * zoom + 80);
   const minZoom = Math.max(0.005, 500 / Math.max(5000, total));
@@ -121,7 +126,7 @@ export function Timeline(props: Props) {
     const node = scroll.current!;
     return Math.max(0, Math.round((x - node.getBoundingClientRect().left - label + node.scrollLeft) / zoom));
   };
-  const pointer = (move: (e: PointerEvent) => void, end: () => void) => {
+  const pointer = (move: (e: PointerEvent) => void, end: () => void, cancel?: () => void) => {
     cancelGesture.current?.();
     const cleanup = () => {
       window.removeEventListener("pointermove", move);
@@ -132,7 +137,7 @@ export function Timeline(props: Props) {
       cancelGesture.current = null;
     };
     const up = () => { cleanup(); setMarker(null); setBox(null); setSound(undefined); run(end); };
-    const abort = () => { cleanup(); setMarker(null); setBox(null); setSound(undefined); };
+    const abort = () => { cleanup(); setMarker(null); setBox(null); setSound(undefined); cancel?.(); };
     const key = (e: KeyboardEvent) => { if (e.key === "Escape") { e.stopPropagation(); abort(); } };
     cancelGesture.current = abort;
     window.addEventListener("pointermove", move);
@@ -141,6 +146,7 @@ export function Timeline(props: Props) {
     window.addEventListener("keydown", key);
     window.addEventListener("blur", abort);
   };
+  const layerSort = useLayerSort(layers, parents, scroll, height, pointer, props.readDocument, onEdit);
   const pan = (e: React.PointerEvent) => {
     const node = scroll.current!;
     const x = e.clientX, y = e.clientY, left = node.scrollLeft, top = node.scrollTop;
@@ -159,7 +165,7 @@ export function Timeline(props: Props) {
     }
     const ids = selected.includes(id) ? selected : [id];
     onSelect(ids);
-    if (item.layerData.locked) return;
+    if (item.layerData.locked || !props.canEdit) return;
     if (tool === "razor" && !edge) { run(() => onEdit(splitAt(document, [id], address(event.clientX)))); return; }
     const moving = new Set(selectedClips(document, ids, true).map(c => c.issue.id));
     const points = [0, frame, ...ordered.map(s => s.startFrame), ...all.filter(c => !moving.has(c.issue.id)).flatMap(c => [c.startFrame, c.endFrame])];
@@ -167,6 +173,15 @@ export function Timeline(props: Props) {
     const node = scroll.current!;
     const originalLeft = node.scrollLeft;
     let delta = 0, target = item.layer.id, changed = false;
+    let testedDelta: number | undefined, testedTarget: string | undefined;
+    let preview: SegmentPlacement | undefined;
+    let invalid = false;
+    const place = (source: VideoDocument) => {
+      const clip = source === document ? item : segments(source.graph).find(c => c.issue.id === id);
+      if (!clip || (edge && clip.layerData.locked)) return source;
+      const next = edge ? trimWithRipple(source, clip, edge, delta) : dragClips(source, ids, id, target, delta);
+      return removeDanglingTransitions(next);
+    };
     pointer(e => {
       const bounds = node.getBoundingClientRect();
       if (e.clientX > bounds.right - 24) node.scrollLeft += Math.min(32, e.clientX - bounds.right + 24);
@@ -194,11 +209,31 @@ export function Timeline(props: Props) {
       if (edge === "end") delta = Math.max(1 - item.data.durationInFrames, delta);
       const start = edge === "end" ? item.startFrame : item.startFrame + delta;
       const end = edge === "start" ? item.endFrame : item.endFrame + delta;
-      setMarker({ frame: start, duration: end - start, layer: target, edge, delta, snap: near });
+      if (testedDelta !== delta || testedTarget !== target) {
+        testedDelta = delta;
+        testedTarget = target;
+        try {
+          const next = place(document);
+          invalid = !!findLayerPlacementConflict(next.graph, document.graph);
+          preview = segments(next.graph).find(c => c.issue.id === id);
+        } catch {
+          invalid = true;
+          preview = undefined;
+        }
+      }
+      setMarker({
+        frame: preview?.startFrame ?? start,
+        duration: preview?.data.durationInFrames ?? end - start,
+        layer: target, edge, delta, snap: near, invalid,
+      });
       if (follow && edge) onSeek(edge === "start" ? start : end - 1);
     }, () => {
       if (!changed) return;
-      onEdit(edge ? trimWithRipple(document, item, edge, delta) : dragClips(document, ids, id, target, delta));
+      const current = props.readDocument();
+      const next = place(current);
+      const conflict = findLayerPlacementConflict(next.graph, current.graph);
+      if (conflict) throw new VideoLayerOverlapError(conflict);
+      if (next !== current) onEdit(next);
     });
   };
   const changeSound = (e: React.PointerEvent, clip: SegmentPlacement, kind: "volume" | "fadeInFrames" | "fadeOutFrames") => {
@@ -298,20 +333,25 @@ export function Timeline(props: Props) {
               title={s.data.name} style={{ left: s.startFrame * zoom, width: s.data.durationInFrames * zoom }}>{s.data.name}</button>)}
           </div>
         </div>
-        <div style={{ position: "relative" }}>
+        <div ref={layerSort.rows} style={{ position: "relative" }}>
           {layers.map((layer, index) => {
             const d = nodeData<LayerData>(layer);
             const patch = (values: Partial<LayerData>) => onEdit(updateNode(document, layer.id, values));
-            const order = (direction: number) => {
-              const neighbor = layers[index + direction];
-              if (!neighbor) return;
-              const arranged = [...layers];
-              [arranged[index], arranged[index + direction]] = [neighbor, layer];
-              const next = arranged.reduce((draft, item, i) => updateNode(draft, item.id, { order: arranged.length - i }), document);
-              onEdit(next);
-            };
-            return <div key={layer.id} data-layer={layer.id} className={`vs-track ${selectedLayerId === layer.id ? "target" : ""}`} style={{ height }}>
+            const sorting = layerSort.state?.source === layer.id;
+            const moving = sorting && layerSort.state?.offset !== undefined;
+            const offset = layerSort.offset(layer.id, index);
+            return <div key={layer.id} data-layer={layer.id} data-layer-sorting={sorting || undefined}
+              data-layer-moving={moving || undefined} className={`vs-track ${selectedLayerId === layer.id ? "target" : ""}`}
+              style={{ height, translate: offset ? `0 ${offset}px` : undefined }}>
               <div className="vs-track-label sticky">
+                <button type="button" className="vs-layer-sort-handle" disabled={!props.canEdit || !layerSort.canMove(layer.id)}
+                  aria-label={t("Reorder layer {name}", { name: d.name })}
+                  aria-description={t("Press Space to pick up or drop, arrow keys to move, and Escape to cancel.")}
+                  aria-pressed={sorting}
+                  title={t("Drag to reorder layer")}
+                  onPointerDown={event => layerSort.start(event, layer.id)}
+                  onKeyDown={event => layerSort.keyboard(event, layer.id)}
+                  onBlur={layerSort.cancelKeyboard}><GripVertical size={13} /></button>
                 <button className="vs-track-name" onClick={() => props.onLayerSelect(layer.id)}
                   onDoubleClick={() => {
                     const name = window.prompt(t("Track name"), d.name);
@@ -322,9 +362,7 @@ export function Timeline(props: Props) {
                 {timelineButton("静音", () => patch({ muted: !d.muted }), d.muted ? <VolumeX size={12} /> : <Volume2 size={12} />, d.muted)}
                 {timelineButton("磁性编辑", () => patch({ magnetic: !d.magnetic }), <Magnet size={12} />, d.magnetic)}
                 <details className="vs-track-more"><summary title={t("Track options")}><MoreHorizontal size={13} /></summary>
-                  <div><button onClick={() => order(-1)} disabled={!index}>{t("上移图层")}</button>
-                    <button onClick={() => order(1)} disabled={index === layers.length - 1}>{t("下移图层")}</button>
-                    <button disabled={d.locked} onClick={() => {
+                  <div><button disabled={d.locked} onClick={() => {
                       const count = grouped.get(layer.id)?.length ?? 0;
                       if (!count || window.confirm(t("Remove track with {count} clips?", { count }))) onEdit(removeNode(document, layer.id));
                     }}>{t("Remove track")}</button></div>
@@ -341,10 +379,15 @@ export function Timeline(props: Props) {
                   const p = studioClip(c.data);
                   const asset = (p.media && c.data.rendererAssets?.processed) || c.data.asset;
                   const mix = sound?.id === c.issue.id ? sound : c.data;
-                  return <div data-clip={c.issue.id} key={c.issue.id} role="button" tabIndex={0}
-                    aria-label={`${c.data.name}, ${t(c.data.type)}`} aria-pressed={selected.includes(c.issue.id)}
+                  const overlap = overlaps.has(c.issue.id);
+                  const kind = p.transition ? p.transition.kind : t(c.data.type);
+                  const label = `${c.data.name}, ${kind}${overlap ? `, ${t("Overlapping clips")}` : ""}`;
+                  return <div data-clip={c.issue.id} data-placement-conflict={overlap || undefined}
+                    key={c.issue.id} role="button" tabIndex={0} title={p.transition || overlap ? label : undefined}
+                    aria-label={label} aria-pressed={selected.includes(c.issue.id)}
                     className={`vs-clip ${c.data.type} ${p.transition ? "transition" : ""} ${p.adjustment ? "adjustment" : ""} ${selected.includes(c.issue.id) ? "selected" : ""}`}
-                    style={{ left: c.startFrame * zoom, width: Math.max(8, c.data.durationInFrames * zoom), height: height - 8 }}
+                    style={{ left: p.transition ? Math.max(0, c.startFrame * zoom - 8) : c.startFrame * zoom,
+                      width: p.transition ? 17 : Math.max(8, c.data.durationInFrames * zoom), height: height - 8 }}
                     onPointerDown={e => clipGesture(e, c)}
                     onKeyDown={e => { if (e.key === "Enter") { onSelect([c.issue.id]); e.stopPropagation(); } }}
                     onContextMenu={e => {
@@ -355,7 +398,8 @@ export function Timeline(props: Props) {
                     }}>
                     {asset && height > 36 && <div className="vs-clip-preview"><AssetPreview asset={asset} scope={scope}
                       resolve={() => props.resolveAsset(asset)} time={p.media?.offset ?? c.data.sourceStartSeconds + 0.1} fallback={null} /></div>}
-                    <span>{c.data.groupId && "↔ "}{p.transition ? "◧ " : p.adjustment ? "◈ " : c.data.type === "audio" ? "♫ " : ""}{c.data.name}</span>
+                    <span>{overlap && <AlertTriangle size={12} />}{p.transition ? "◧" :
+                      <>{c.data.groupId && "↔ "}{p.adjustment ? "◈ " : c.data.type === "audio" ? "♫ " : ""}{c.data.name}</>}</span>
                     {c.data.type === "audio" && <>
                       <i className="vs-gain-line" title={`${t("Clip gain")} · ${Math.round(mix.volume * 100)}%`}
                         onPointerDown={e => changeSound(e, c, "volume")}
@@ -371,13 +415,17 @@ export function Timeline(props: Props) {
                       key={`${property}:${k.id}`} className="vs-key-marker" style={{ left: k.frame * zoom }} />))}
                   </div>;
                 })}
-                {marker?.layer === layer.id && <div className={`vs-clip-ghost ${d.locked ? "invalid" : ""}`}
+                {marker?.layer === layer.id && <div className={`vs-clip-ghost ${d.locked || marker.invalid ? "invalid" : ""}`}
                   style={{ left: marker.frame * zoom, width: Math.max(8, marker.duration * zoom), height: height - 8 }}>
-                  {marker.delta > 0 ? "+" : ""}{marker.delta}f
+                  {marker.invalid ? <AlertTriangle size={13} /> : <>{marker.delta > 0 ? "+" : ""}{marker.delta}f</>}
                 </div>}
               </div>
             </div>;
           })}
+          {layerSort.insertion !== undefined && <div className="vs-layer-insertion" style={{ top: layerSort.insertion }} />}
+          <span className="vs-sort-announcement" aria-live="polite">
+            {layerSort.position && t("Layer position {position} of {count}", { position: layerSort.position, count: layerSort.count })}
+          </span>
           <div className="vs-playhead-line" style={{ left: label + frame * zoom }} />
           {marker?.snap !== undefined && <div className="vs-snap-line" style={{ left: label + marker.snap * zoom }} />}
         </div>

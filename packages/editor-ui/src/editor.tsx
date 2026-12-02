@@ -53,6 +53,7 @@ import {
   studioClip,
   supportsStudioClip,
   updateStudioClip,
+  findLayerPlacementConflict,
   type Json,
   type Cue,
   type StudioClip,
@@ -398,11 +399,18 @@ function VideoEditorContent({
       ...defaultSegment(type, p.fps), durationInFrames: Math.max(1, Math.round(p.fps * 5)),
       startFrame: Math.max(0, position - staged.origin), ...patch,
     };
-    const result = insertSegment(staged.source, staged.layer.id, data);
-    edit(result.document);
+    let layerId = staged.layer.id;
+    let result = insertSegment(staged.source, layerId, data);
+    if (!requested && findLayerPlacementConflict(result.document.graph, staged.source.graph)) {
+      const parent = parentId(staged.source.graph, layerId);
+      const layer = addLayer(staged.source, parent === staged.source.graph.rootIssueId ? null : parent ?? null);
+      layerId = layer.issue.id;
+      result = insertSegment(layer.document, layerId, data);
+    }
+    if (!edit(result.document)) return;
     ++sourceRequest.current;
     setSourceMedia(null);
-    setTargetLayerId(staged.layer.id);
+    setTargetLayerId(layerId);
     setSelected([result.issue.id]);
     return result.issue.id;
   };
@@ -489,7 +497,7 @@ function VideoEditorContent({
           newSelected.push(inserted.issue.id);
           cursor += data.durationInFrames;
         }
-        if (newSelected.length) { edit(next); setSelected(newSelected); }
+        if (newSelected.length && edit(next)) setSelected(newSelected);
       }
       retryFiles.current = [];
     } catch (e) { report(e); }
@@ -612,13 +620,14 @@ function VideoEditorContent({
             });
             next = result.document; keys.push(result.issue.id);
           }
-          edit(next); setSelected(keys);
+          if (keys.length && edit(next)) setSelected(keys);
         }).catch(report).finally(() => setBusy(""));
         break;
       }
       case "duplicate": {
         const result = duplicateSegments(original, ids);
-        edit(result.document); setSelected(result.selected); break;
+        if (edit(result.document)) setSelected(result.selected);
+        break;
       }
       case "split": edit(splitAt(original, ids, frame)); break;
       case "trim-left": case "trim-right": edit(rippleTrim(original, ids, frame, command === "trim-left" ? "start" : "end")); break;
@@ -812,7 +821,7 @@ function VideoEditorContent({
         ...e,
         dependentId: e.dependentId === oldRoot ? newRoot : e.dependentId,
       }));
-      edit(incoming);
+      if (!edit(incoming)) return;
       retryProject.current = null;
     } catch (e) {
       studio.setError((e as Error).message);
@@ -1341,7 +1350,7 @@ function VideoEditorContent({
       </main>
       <PanelDivider orientation="horizontal" label={tr("Resize timeline")} value={view.timeline} min={146} max={510}
         reversed onResize={timeline => setView(v => ({ ...v, timeline }))} />
-      <Timeline document={document} selected={selected} onSelect={ids => {
+      <Timeline document={document} readDocument={studio.latest} canEdit={!studio.revoked} selected={selected} onSelect={ids => {
         setSelected(ids);
         if (sourceMedia) seek(frame);
         if (ids[0]) setTargetLayerId(parentId(document.graph, ids[0]) ?? "");

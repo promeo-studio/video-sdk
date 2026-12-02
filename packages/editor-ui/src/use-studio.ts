@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
+  assertLayerPlacement,
   clone,
   diffGraph,
   hasChanges,
@@ -136,12 +137,21 @@ export function useStudio(initial: VideoDocument, transport?: StudioTransport) {
     if (!readyRef.current || revoked || conflict) return Promise.resolve(false);
     const change = diffGraph(base.current.graph, current.current.graph);
     if (!pending.current && !hasChanges(change)) return Promise.resolve(true);
-    busy.current = true;
     const operation = pending.current ?? {
       base: clone(base.current),
       submitted: clone(current.current),
       change,
     };
+    if (!pending.current) {
+      try {
+        assertLayerPlacement(operation.submitted.graph, base.current.graph);
+      } catch (error) {
+        setError((error as Error).message);
+        setStatus("有冲突 · 内容已保留");
+        return Promise.resolve(false);
+      }
+    }
+    busy.current = true;
     pending.current = operation;
     setStatus(transport ? "提交中…" : "保存中…");
     const task = (async () => {
@@ -182,7 +192,8 @@ export function useStudio(initial: VideoDocument, transport?: StudioTransport) {
           base: base.current,
           pending: null,
         });
-        setStatus(transport ? "已同步" : "本地已保存");
+        const dirty = hasChanges(diffGraph(base.current.graph, current.current.graph));
+        setStatus(dirty ? "Unsaved changes" : transport ? "已同步" : "本地已保存");
         setError("");
         return true;
       } catch (e) {
@@ -190,8 +201,17 @@ export function useStudio(initial: VideoDocument, transport?: StudioTransport) {
         setError(err.message);
         if (e instanceof VideoApiError && e.status === 409 && transport) {
           try {
-            const remote = (await transport.get()).document;
-            setConflict({ pending: operation, remote, detail: e.detail });
+            const remote = await transport.get();
+            if (e.detail.code === "video_layer_overlap_conflict") {
+              const next = overlayDraft(operation.base, current.current, remote.document);
+              base.current = remote.document;
+              pending.current = null;
+              setSnapshot(remote);
+              adopt(next);
+              await persist(key, { document: next, base: remote.document, pending: null });
+            } else {
+              setConflict({ pending: operation, remote: remote.document, detail: e.detail });
+            }
             setStatus("有冲突 · 内容已保留");
           } catch (refreshError) {
             setError((refreshError as Error).message);
@@ -231,13 +251,14 @@ export function useStudio(initial: VideoDocument, transport?: StudioTransport) {
   }, [save]);
   const edit = useCallback(
     (update: VideoDocument | ((d: VideoDocument) => VideoDocument)) => {
-      if (revoked) return;
+      if (revoked) return false;
       try {
         const next =
           typeof update === "function"
             ? update(clone(current.current))
             : update;
         validateGraph(next.graph);
+        assertLayerPlacement(next.graph, current.current.graph);
         if (!transport)
           history(
             [
@@ -247,8 +268,11 @@ export function useStudio(initial: VideoDocument, transport?: StudioTransport) {
             [],
           );
         adopt(next);
+        setStatus("Unsaved changes");
+        return true;
       } catch (e) {
         setError((e as Error).message);
+        return false;
       }
     },
     [transport, revoked, adopt],
@@ -269,6 +293,7 @@ export function useStudio(initial: VideoDocument, transport?: StudioTransport) {
           const entry = (redo ? undoFuture.current : undoPast.current).at(-1);
           if (!entry) return;
           const operation = historyOperation(entry, current.current, redo);
+          assertLayerPlacement(operation.submitted.graph, current.current.graph);
           pending.current = operation;
           adopt(operation.submitted);
           await save();
@@ -279,7 +304,9 @@ export function useStudio(initial: VideoDocument, transport?: StudioTransport) {
           if (!entry) return;
           const before = redo ? entry.before : entry.after,
             wanted = redo ? entry.after : entry.before;
-          adopt(overlayDraft(before, wanted, current.current));
+          const next = overlayDraft(before, wanted, current.current);
+          assertLayerPlacement(next.graph, current.current.graph);
+          adopt(next);
           base.current = current.current;
           if (redo)
             history(
@@ -291,11 +318,7 @@ export function useStudio(initial: VideoDocument, transport?: StudioTransport) {
               ...undoFuture.current,
               entry,
             ]);
-          await persist(key, {
-            document: current.current,
-            base: base.current,
-            pending: null,
-          });
+          await save();
         }
       })
       .catch((e) => {
