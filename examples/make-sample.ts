@@ -1,7 +1,7 @@
 import { writeFile } from "node:fs/promises";
 import { zipSync, strToU8 } from "fflate";
 import {
-  addNode, children, createDocument, defaultLayer, defaultSegment, scenes,
+  addNode, assertLayerPlacement, children, createDocument, defaultLayer, defaultSegment, scenes,
   updateNode, validateGraph, VIDEO_KINDS,
 } from "../packages/contracts/src/index.js";
 
@@ -16,7 +16,8 @@ const baseLayer = children(document.graph, scene, VIDEO_KINDS.layer)[0]!.id;
 document = updateNode(document, baseLayer, { name: "Backdrop" });
 const artwork = addNode(document, VIDEO_KINDS.layer, defaultLayer("Artwork", 1), scene);
 const typography = addNode(artwork.document, VIDEO_KINDS.layer, defaultLayer("Typography", 2), scene);
-document = typography.document;
+const captions = addNode(typography.document, VIDEO_KINDS.layer, defaultLayer("Captions", 3), scene);
+document = captions.document;
 
 const chapters = [
   { title: "Signal Study", caption: "AN EXPERIMENT IN COLOR AND MOTION", ink: "#79f3bd", paper: "#123a32" },
@@ -35,7 +36,7 @@ for (const [index, item] of chapters.entries()) {
     { layer: typography.issue.id, type: "text" as const, name: item.title.replace("\\n", " "),
       text: item.title.replace("\\n", "\n"), x: 116, y: 310, width: 1270, height: 500,
       color: "#f4faf6", fontSize: 162, fontWeight: 700, lineHeight: 1 },
-    { layer: typography.issue.id, type: "text" as const, name: "Caption",
+    { layer: captions.issue.id, type: "text" as const, name: "Caption",
       text: item.caption, x: 130, y: 196, width: 1340, height: 90, fontSize: 41,
       color: item.ink, fontWeight: 600, letterSpacing: 5 },
   ];
@@ -47,6 +48,7 @@ for (const [index, item] of chapters.entries()) {
 }
 
 validateGraph(document.graph);
+assertLayerPlacement(document.graph);
 await writeFile(
   new URL("signal-study.prompthon.zip", import.meta.url),
   zipSync({ "document.json": strToU8(JSON.stringify(document)) }),
