@@ -313,7 +313,7 @@ export function Timeline(props: Props) {
     </div>
     <div className="vs-timeline-body"><div className={`vs-timeline-scroll tool-${tool}`} ref={scroll}
       onScroll={e => setViewport({ x: e.currentTarget.scrollLeft, w: e.currentTarget.clientWidth })}>
-      <div style={{ width: width + label, minWidth: "100%" }}>
+      <div className="vs-timeline-content" style={{ width: width + label }}>
         <div className="vs-ruler">
           <div className="vs-track-label sticky">{t("场景 / 图层")}</div>
           <div className="vs-ruler-content" style={{ width }} aria-label={t("Playhead ruler")} onPointerDown={e => {
@@ -323,7 +323,6 @@ export function Timeline(props: Props) {
           }}>
             {Array.from({ length: Math.max(0, Math.floor((lastSecond - firstSecond) / tick) + 1) }, (_, i) => firstSecond + i * tick)
               .map(s => <span key={s} style={{ left: s * fps * zoom }}>{s}s</span>)}
-            <div className="vs-playhead-head" style={{ left: frame * zoom }} />
           </div>
         </div>
         <div className="vs-scene-ruler">
@@ -426,9 +425,9 @@ export function Timeline(props: Props) {
           <span className="vs-sort-announcement" aria-live="polite">
             {layerSort.position && t("Layer position {position} of {count}", { position: layerSort.position, count: layerSort.count })}
           </span>
-          <div className="vs-playhead-line" style={{ left: label + frame * zoom }} />
           {marker?.snap !== undefined && <div className="vs-snap-line" style={{ left: label + marker.snap * zoom }} />}
         </div>
+        <div className="vs-playhead" style={{ left: label + frame * zoom }} aria-hidden="true" />
       </div>
     </div>
     {meters && <AudioMeters clips={all} frame={frame} fps={fps} scope={scope} resolve={props.resolveAsset} />}</div>
