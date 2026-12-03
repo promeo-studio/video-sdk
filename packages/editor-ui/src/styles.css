@@ -1496,11 +1496,14 @@ html[data-theme="light"] .vs-brand-images,
 .vs-clip-preview .vs-asset-preview svg { width: 100%; height: 100%; color: #cdf7e7; }
 .vs-clip-preview .vs-asset-preview img { width: auto; max-width: 100%; height: 100%; object-fit: cover; margin-right: auto; }
 .vs-gain-line { position: absolute; inset-inline: 0; border-top: 1px solid #d1fcffb3; pointer-events: none; }
-.vs-workbench .vs-clip-ghost {
-  border: 1.5px solid var(--vs-accent); border-radius: 5px; background: var(--vs-accent-soft);
-  position: absolute; top: 4px; pointer-events: none; color: var(--vs-text); z-index: 20; padding: 3px 6px;
+.vs-workbench .vs-clip[data-dragging] {
+  z-index: 20;
+  pointer-events: none;
 }
-.vs-workbench .vs-clip-ghost.invalid { border-color: var(--vs-error); }
+.vs-workbench .vs-clip[data-drag-invalid] {
+  border-color: var(--vs-error);
+  outline: 1px dashed var(--vs-error);
+}
 .vs-snap-line { position: absolute; top: 0; bottom: 0; width: 1px; background: #6aebc1; z-index: 35; pointer-events: none; }
 .vs-clip-menu, .vs-marquee { position: fixed; z-index: 85; }
 .vs-clip-menu {

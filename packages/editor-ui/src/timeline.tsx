@@ -47,7 +47,8 @@ type Props = {
   resolveAsset: (asset: AssetRef) => Promise<string>;
   advanced: boolean;
 };
-type Marker = { frame: number; delta: number; layer: string; duration: number; edge?: "start" | "end"; snap?: number; invalid?: boolean };
+type ClipPosition = { layerId: string; startFrame: number; durationInFrames: number };
+type DragPreview = { positions: ReadonlyMap<string, ClipPosition>; snap?: number; invalid: boolean };
 const actions: [TimelineCommand, string][] = [
   ["split", "Split at playhead"], ["trim-left", "Trim left"], ["trim-right", "Trim right"],
   ["copy", "Copy"], ["cut", "Cut"], ["paste", "Paste"], ["duplicate", "Duplicate"],
@@ -71,7 +72,7 @@ export function Timeline(props: Props) {
   const view = `prompthon:timeline:${scope}`;
   const [zoom, setZoom] = useState(() => readView(`${view}:zoom`, 1.35));
   const [height, setHeight] = useState(() => readView(`${view}:height`, 52));
-  const [marker, setMarker] = useState<Marker | null>(null);
+  const [dragPreview, setDragPreview] = useState<DragPreview | null>(null);
   const [box, setBox] = useState<{ x: number; y: number; w: number; h: number } | null>(null);
   const [meters, setMeters] = useState(false);
   const [sound, setSound] = useState<{ id: string; volume: number; fadeInFrames: number; fadeOutFrames: number }>();
@@ -81,19 +82,24 @@ export function Timeline(props: Props) {
   const cancelGesture = useRef<(() => void) | null>(null);
   const lastSkim = useRef(0);
   const label = 176;
-  const { all, ordered, layers, parents, grouped, offsets, total } = useMemo(() => {
+  const { all, ordered, layers, parents, offsets, total } = useMemo(() => {
     const all = segments(document.graph);
     const ordered = scenes(document.graph);
     const layers = timelineLayers(document.graph);
     const parents = layerParents(document.graph);
-    const grouped = new Map<string, SegmentPlacement[]>();
-    for (const clip of all) {
-      const row = grouped.get(clip.layer.id);
-      if (row) row.push(clip);
-      else grouped.set(clip.layer.id, [clip]);
-    }
-    return { all, ordered, layers, parents, grouped, offsets: new Map(ordered.map(s => [s.issue.id,s.startFrame])), total: duration(document.graph) };
+    return { all, ordered, layers, parents, offsets: new Map(ordered.map(s => [s.issue.id,s.startFrame])), total: duration(document.graph) };
   }, [document.graph]);
+  const previewPositions = dragPreview?.positions;
+  const grouped = useMemo(() => {
+    const groups = new Map<string, SegmentPlacement[]>();
+    for (const clip of all) {
+      const layerId = previewPositions?.get(clip.issue.id)?.layerId ?? clip.layer.id;
+      const row = groups.get(layerId);
+      if (row) row.push(clip);
+      else groups.set(layerId, [clip]);
+    }
+    return groups;
+  }, [all, previewPositions]);
   const overlaps = useMemo(() => overlappingLayerSegmentIds(document.graph), [document.graph]);
   const fps = projectData(document.graph).fps;
   const width = Math.max(viewport.w - label, total * zoom + 80);
@@ -136,8 +142,8 @@ export function Timeline(props: Props) {
       window.removeEventListener("blur", abort);
       cancelGesture.current = null;
     };
-    const up = () => { cleanup(); setMarker(null); setBox(null); setSound(undefined); run(end); };
-    const abort = () => { cleanup(); setMarker(null); setBox(null); setSound(undefined); cancel?.(); };
+    const up = () => { cleanup(); setDragPreview(null); setBox(null); setSound(undefined); run(end); };
+    const abort = () => { cleanup(); setDragPreview(null); setBox(null); setSound(undefined); cancel?.(); };
     const key = (e: KeyboardEvent) => { if (e.key === "Escape") { e.stopPropagation(); abort(); } };
     cancelGesture.current = abort;
     window.addEventListener("pointermove", move);
@@ -167,14 +173,16 @@ export function Timeline(props: Props) {
     onSelect(ids);
     if (item.layerData.locked || !props.canEdit) return;
     if (tool === "razor" && !edge) { run(() => onEdit(splitAt(document, [id], address(event.clientX)))); return; }
-    const moving = new Set(selectedClips(document, ids, true).map(c => c.issue.id));
+    const linked = selectedClips(document, ids, true);
+    const moving = new Set(linked.map(clip => clip.issue.id));
+    const affected = edge ? [item] : linked;
     const points = [0, frame, ...ordered.map(s => s.startFrame), ...all.filter(c => !moving.has(c.issue.id)).flatMap(c => [c.startFrame, c.endFrame])];
     const originX = event.clientX;
     const node = scroll.current!;
     const originalLeft = node.scrollLeft;
     let delta = 0, target = item.layer.id, changed = false;
     let testedDelta: number | undefined, testedTarget: string | undefined;
-    let preview: SegmentPlacement | undefined;
+    let positions = new Map<string, ClipPosition>();
     let invalid = false;
     const place = (source: VideoDocument) => {
       const clip = source === document ? item : segments(source.graph).find(c => c.issue.id === id);
@@ -215,17 +223,24 @@ export function Timeline(props: Props) {
         try {
           const next = place(document);
           invalid = !!findLayerPlacementConflict(next.graph, document.graph);
-          preview = segments(next.graph).find(c => c.issue.id === id);
+          positions = new Map();
+          for (const clip of segments(next.graph)) {
+            if (edge ? clip.issue.id !== id : !moving.has(clip.issue.id)) continue;
+            positions.set(clip.issue.id, {
+              layerId: clip.layer.id,
+              startFrame: clip.startFrame,
+              durationInFrames: clip.data.durationInFrames,
+            });
+          }
         } catch {
           invalid = true;
-          preview = undefined;
+          positions = new Map(affected.map(clip => [clip.issue.id, clip.issue.id === id
+            ? { layerId: target, startFrame: start, durationInFrames: end - start }
+            : { layerId: clip.layer.id, startFrame: Math.max(0, clip.startFrame + delta),
+                durationInFrames: clip.data.durationInFrames }]));
         }
       }
-      setMarker({
-        frame: preview?.startFrame ?? start,
-        duration: preview?.data.durationInFrames ?? end - start,
-        layer: target, edge, delta, snap: near, invalid,
-      });
+      setDragPreview({ positions, snap: near, invalid });
       if (follow && edge) onSeek(edge === "start" ? start : end - 1);
     }, () => {
       if (!changed) return;
@@ -362,7 +377,7 @@ export function Timeline(props: Props) {
                 {timelineButton("磁性编辑", () => patch({ magnetic: !d.magnetic }), <Magnet size={12} />, d.magnetic)}
                 <details className="vs-track-more"><summary title={t("Track options")}><MoreHorizontal size={13} /></summary>
                   <div><button disabled={d.locked} onClick={() => {
-                      const count = grouped.get(layer.id)?.length ?? 0;
+                      const count = all.filter(clip => clip.layer.id === layer.id).length;
                       if (!count || window.confirm(t("Remove track with {count} clips?", { count }))) onEdit(removeNode(document, layer.id));
                     }}>{t("Remove track")}</button></div>
                 </details>
@@ -374,19 +389,24 @@ export function Timeline(props: Props) {
                 } }}
                 onDragOver={e => { if (!d.locked) e.preventDefault(); }}
                 onDrop={e => { e.preventDefault(); if (!d.locked) props.onDrop(e.dataTransfer, address(e.clientX), layer.id); }}>
-                {(grouped.get(layer.id) ?? []).filter(visible).map(c => {
+                {(grouped.get(layer.id) ?? []).filter(c => previewPositions?.has(c.issue.id) || visible(c)).map(c => {
                   const p = studioClip(c.data);
                   const asset = (p.media && c.data.rendererAssets?.processed) || c.data.asset;
                   const mix = sound?.id === c.issue.id ? sound : c.data;
-                  const overlap = overlaps.has(c.issue.id);
+                  const preview = previewPositions?.get(c.issue.id);
+                  const startFrame = preview?.startFrame ?? c.startFrame;
+                  const durationInFrames = preview?.durationInFrames ?? c.data.durationInFrames;
+                  const overlap = !preview && overlaps.has(c.issue.id);
+                  const invalid = Boolean(preview && dragPreview?.invalid);
                   const kind = p.transition ? p.transition.kind : t(c.data.type);
                   const label = `${c.data.name}, ${kind}${overlap ? `, ${t("Overlapping clips")}` : ""}`;
                   return <div data-clip={c.issue.id} data-placement-conflict={overlap || undefined}
+                    data-dragging={preview ? true : undefined} data-drag-invalid={invalid || undefined}
                     key={c.issue.id} role="button" tabIndex={0} title={p.transition || overlap ? label : undefined}
                     aria-label={label} aria-pressed={selected.includes(c.issue.id)}
                     className={`vs-clip ${c.data.type} ${p.transition ? "transition" : ""} ${p.adjustment ? "adjustment" : ""} ${selected.includes(c.issue.id) ? "selected" : ""}`}
-                    style={{ left: p.transition ? Math.max(0, c.startFrame * zoom - 8) : c.startFrame * zoom,
-                      width: p.transition ? 17 : Math.max(8, c.data.durationInFrames * zoom), height: height - 8 }}
+                    style={{ left: p.transition ? Math.max(0, startFrame * zoom - 8) : startFrame * zoom,
+                      width: p.transition ? 17 : Math.max(8, durationInFrames * zoom), height: height - 8 }}
                     onPointerDown={e => clipGesture(e, c)}
                     onKeyDown={e => { if (e.key === "Enter") { onSelect([c.issue.id]); e.stopPropagation(); } }}
                     onContextMenu={e => {
@@ -397,7 +417,7 @@ export function Timeline(props: Props) {
                     }}>
                     {asset && height > 36 && <div className="vs-clip-preview"><AssetPreview asset={asset} scope={scope}
                       resolve={() => props.resolveAsset(asset)} time={p.media?.offset ?? c.data.sourceStartSeconds + 0.1} fallback={null} /></div>}
-                    <span>{overlap && <AlertTriangle size={12} />}{p.transition ? "◧" :
+                    <span>{(overlap || invalid) && <AlertTriangle size={12} />}{p.transition ? "◧" :
                       <>{c.data.groupId && "↔ "}{p.adjustment ? "◈ " : c.data.type === "audio" ? "♫ " : ""}{c.data.name}</>}</span>
                     {c.data.type === "audio" && <>
                       <i className="vs-gain-line" title={`${t("Clip gain")} · ${Math.round(mix.volume * 100)}%`}
@@ -414,10 +434,6 @@ export function Timeline(props: Props) {
                       key={`${property}:${k.id}`} className="vs-key-marker" style={{ left: k.frame * zoom }} />))}
                   </div>;
                 })}
-                {marker?.layer === layer.id && <div className={`vs-clip-ghost ${d.locked || marker.invalid ? "invalid" : ""}`}
-                  style={{ left: marker.frame * zoom, width: Math.max(8, marker.duration * zoom), height: height - 8 }}>
-                  {marker.invalid ? <AlertTriangle size={13} /> : <>{marker.delta > 0 ? "+" : ""}{marker.delta}f</>}
-                </div>}
               </div>
             </div>;
           })}
@@ -425,7 +441,7 @@ export function Timeline(props: Props) {
           <span className="vs-sort-announcement" aria-live="polite">
             {layerSort.position && t("Layer position {position} of {count}", { position: layerSort.position, count: layerSort.count })}
           </span>
-          {marker?.snap !== undefined && <div className="vs-snap-line" style={{ left: label + marker.snap * zoom }} />}
+          {dragPreview?.snap !== undefined && <div className="vs-snap-line" style={{ left: label + dragPreview.snap * zoom }} />}
         </div>
         <div className="vs-playhead" style={{ left: label + frame * zoom }} aria-hidden="true" />
       </div>
