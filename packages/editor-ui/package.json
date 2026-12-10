@@ -1,5 +1,5 @@
 {
-  "name": "@prompthon/video-editor-ui",
+  "name": "@prompthon/promeo-editor-ui",
   "version": "0.3.1",
   "type": "module",
   "license": "Apache-2.0",
@@ -25,9 +25,9 @@
     "react-dom": "^19.0.0"
   },
   "dependencies": {
-    "@prompthon/video-studio-core": "workspace:^",
-    "@prompthon/video-contracts": "workspace:^",
-    "@prompthon/video-renderer": "workspace:^",
+    "@prompthon/promeo-studio-core": "workspace:^",
+    "@prompthon/promeo-contracts": "workspace:^",
+    "@prompthon/promeo-renderer": "workspace:^",
     "@remotion/player": "4.0.532",
     "remotion": "4.0.532",
     "lucide-react": "^0.468.0",

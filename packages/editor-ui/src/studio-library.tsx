@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { Bookmark, Plus, Wand2 } from "lucide-react";
-import { clipTransitionKinds, id, type StudioEffect, type StudioClip } from "@prompthon/video-contracts";
-import type { MediaOperation } from "@prompthon/video-studio-core";
+import { clipTransitionKinds, id, type StudioEffect, type StudioClip } from "@prompthon/promeo-contracts";
+import type { MediaOperation } from "@prompthon/promeo-studio-core";
 import { useI18n } from "./i18n.js";
 
 export const looks: ReadonlyArray<{ name: string; family: string; effects: [StudioEffect["kind"], number][] }> = [

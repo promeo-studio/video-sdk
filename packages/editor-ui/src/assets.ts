@@ -1,4 +1,4 @@
-import { id, type AssetRef } from "@prompthon/video-contracts";
+import { id, type AssetRef } from "@prompthon/promeo-contracts";
 import { mediaInfo, type StudioTransport } from "./transport.js";
 import { stored, persist } from "./storage.js";
 export async function importAsset(file: File, transport?: StudioTransport) {

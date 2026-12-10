@@ -39,7 +39,7 @@ import {
   type SegmentData,
   type ScenePlacement,
   type AssetRef,
-} from "@prompthon/video-contracts";
+} from "@prompthon/promeo-contracts";
 import { templateList, applyTemplate } from "./templates.js";
 import { scriptCues, parseSrt } from "./captions.js";
 import type { StudioTransport } from "./transport.js";

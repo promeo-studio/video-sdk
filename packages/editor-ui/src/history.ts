@@ -4,7 +4,7 @@ import {
   overlayDraft,
   type VideoChange,
   type VideoDocument,
-} from "@prompthon/video-contracts";
+} from "@prompthon/promeo-contracts";
 
 export interface Pending {
   base: VideoDocument;

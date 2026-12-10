@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
-import type { StudioHost, AssetItem } from "@prompthon/video-studio-core";
-import type { AssetRef } from "@prompthon/video-contracts";
+import type { StudioHost, AssetItem } from "@prompthon/promeo-studio-core";
+import type { AssetRef } from "@prompthon/promeo-contracts";
 import { useI18n } from "./i18n.js";
 export function LocalAssets({
   host,

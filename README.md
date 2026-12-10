@@ -7,31 +7,31 @@ Promeo is an open-source video editor built for AI workflows. The SDK provides a
 Install the published package with React 19.
 
 ```sh
-npm install @prompthon/video-player@0.1.0 react@19 react-dom@19
+npm install @prompthon/promeo-player@0.1.2 react@19 react-dom@19
 ```
 
 ```tsx
-import { VideoArchivePlayer } from "@prompthon/video-player";
+import { VideoArchivePlayer } from "@prompthon/promeo-player";
 
 export function Preview({ project }: { project: File }) {
   return <VideoArchivePlayer source={project} controls />;
 }
 ```
 
-The package also exposes a React-free archive API at `@prompthon/video-player/archive`. The archive reader checks the document and media integrity before opening the project.
+The package also exposes a React-free archive API at `@prompthon/promeo-player/archive`. The archive reader checks the document and media integrity before opening the project.
 
 ## Video Editor UI
 
 Install the published editor and contracts packages with React 19.
 
 ```sh
-npm install @prompthon/video-editor-ui@0.2.1 @prompthon/video-contracts@0.1.0 react@19 react-dom@19
+npm install @prompthon/promeo-editor-ui@0.3.1 @prompthon/promeo-contracts@0.1.2 react@19 react-dom@19
 ```
 
 ```tsx
-import { createDocument } from "@prompthon/video-contracts";
-import { VideoEditor } from "@prompthon/video-editor-ui";
-import "@prompthon/video-editor-ui/styles.css";
+import { createDocument } from "@prompthon/promeo-contracts";
+import { VideoEditor } from "@prompthon/promeo-editor-ui";
+import "@prompthon/promeo-editor-ui/styles.css";
 
 const project = createDocument("First cut");
 
@@ -49,7 +49,7 @@ Pass `interactiveStops` to `VideoEditor` and the corresponding `VideoPlayer`, `V
 Install the interactive sections release with React 19.
 
 ```sh
-npm install @prompthon/video-editor-ui@0.3.1 @prompthon/video-player@0.1.2 @prompthon/video-contracts@0.1.2 react@19 react-dom@19
+npm install @prompthon/promeo-editor-ui@0.3.1 @prompthon/promeo-player@0.1.2 @prompthon/promeo-contracts@0.1.2 react@19 react-dom@19
 ```
 
 Open either example with `?interactiveStops=1` to try the 30 fps project. The first stop falls eight seconds into a moving square and a continuous tone, during the overlap between the two scenes. The second stop is at nine seconds. [Editable example project](examples/interactive-sections.prompthon.zip)
@@ -70,6 +70,20 @@ Run `pnpm dev:player` separately to open the Player example. Both examples use t
 
 ## Compatibility and license
 
-The Player and Editor share the version 1 document format and `.prompthon.zip` project archives. Prompthon Community is an integration partner. Its existing npm packages remain available under `@prompthon`.
+The Player and Editor share the version 1 document format and `.prompthon.zip` project archives. Prompthon Community is an integration partner.
+
+### Migrating from the original SDK names
+
+The SDK stays in the `@prompthon` npm scope. Replace the old name with the corresponding new name in dependencies, imports, CSS imports and lockfiles. Migrate all SDK packages an app uses together. The project format does not change.
+
+| Original package | New package |
+| --- | --- |
+| `@prompthon/video-contracts` | `@prompthon/promeo-contracts` |
+| `@prompthon/video-renderer` | `@prompthon/promeo-renderer` |
+| `@prompthon/video-player` | `@prompthon/promeo-player` |
+| `@prompthon/video-editor-ui` | `@prompthon/promeo-editor-ui` |
+| `@prompthon/video-studio-core` | `@prompthon/promeo-studio-core` |
+
+The original npm versions remain installable for existing projects, but new SDK releases use the Promeo names.
 
 The SDK source is [Apache-2.0](LICENSE) and retains the original copyright notices. Remotion is a separate dependency distributed under [its own license](https://www.remotion.dev/docs/license).

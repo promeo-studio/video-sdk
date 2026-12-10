@@ -1,8 +1,8 @@
 import React, { useEffect, useId, useRef, useState } from "react";
-import type { AssetRef, RatePoint } from "@prompthon/video-contracts";
+import type { AssetRef, RatePoint } from "@prompthon/promeo-contracts";
 import type {
   EditorModelKind, EditorServices, MediaOperation, MediaRange, MediaTask, MediaTaskInput, MediaTools,
-} from "@prompthon/video-studio-core";
+} from "@prompthon/promeo-studio-core";
 import { useI18n } from "./i18n.js";
 
 const active = (job?: MediaTask) => job?.status === "queued" || job?.status === "running";

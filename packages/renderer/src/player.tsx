@@ -1,7 +1,7 @@
 "use client";
 import React, { forwardRef, memo, useCallback, useMemo, useState } from "react";
 import { Player, Thumbnail, type PlayerRef } from "@remotion/player";
-import { duration, projectData, resolveInteractionMarkers } from "@prompthon/video-contracts";
+import { duration, projectData, resolveInteractionMarkers } from "@prompthon/promeo-contracts";
 import { SectionControls } from "./section-controls.js";
 import { VideoComposition, type VideoCompositionProps } from "./composition.js";
 import { missingRenderers } from "./registry.js";

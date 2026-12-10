@@ -12,7 +12,7 @@ import {
   type AssetRef,
   type VideoDocument,
   type VideoSnapshot,
-} from "@prompthon/video-contracts";
+} from "@prompthon/promeo-contracts";
 import {
   localSnapshot,
   VideoApiError,

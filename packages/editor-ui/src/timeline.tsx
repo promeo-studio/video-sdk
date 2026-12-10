@@ -7,7 +7,7 @@ import {
   segments, scenes, nodeData, duration, projectData, updateNode, removeNode, studioClip,
   findLayerPlacementConflict, overlappingLayerSegmentIds, VideoLayerOverlapError,
   type AssetRef, type VideoDocument, type LayerData, type SegmentPlacement,
-} from "@prompthon/video-contracts";
+} from "@prompthon/promeo-contracts";
 import { useI18n } from "./i18n.js";
 import { AssetPreview } from "./asset-preview.js";
 import { AudioMeters } from "./audio-peaks.js";

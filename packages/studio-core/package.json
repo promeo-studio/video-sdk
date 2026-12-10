@@ -1,5 +1,5 @@
 {
-  "name": "@prompthon/video-studio-core",
+  "name": "@prompthon/promeo-studio-core",
   "version": "0.1.1",
   "type": "module",
   "license": "Apache-2.0",
@@ -21,7 +21,7 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@prompthon/video-contracts": "workspace:^"
+    "@prompthon/promeo-contracts": "workspace:^"
   },
   "repository": {
     "type": "git",

@@ -2,8 +2,8 @@ import React, { useRef, useState } from "react";
 import {
   blendModes, clipTransitionKinds, effectKinds, id, loopKinds, maskShapes, studioClip,
   type SegmentData, type StudioClip, type StudioEffect, type StudioGrade, type StudioMask, type TextRun,
-} from "@prompthon/video-contracts";
-import type { MediaOperation } from "@prompthon/video-studio-core";
+} from "@prompthon/promeo-contracts";
+import type { MediaOperation } from "@prompthon/promeo-studio-core";
 import { useI18n } from "./i18n.js";
 
 export function AdvancedInspector({ data, lock, dirtyProfile, update, patch, effectKey, maskKey, process, reprocess, resetMedia, expand, durationLimit, colors, pickBackdrop }: {
@@ -206,5 +206,5 @@ export function AdvancedInspector({ data, lock, dirtyProfile, update, patch, eff
   </fieldset>;
 }
 
-import { updateStudioClip } from "@prompthon/video-contracts";
+import { updateStudioClip } from "@prompthon/promeo-contracts";
 const setProfileForPatch = (data: SegmentData, values: Partial<StudioClip>) => updateStudioClip(data, values);

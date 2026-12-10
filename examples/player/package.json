@@ -10,8 +10,8 @@
   "dependencies": {
     "react": "19.2.0",
     "react-dom": "19.2.0",
-    "@prompthon/video-player": "workspace:*",
-    "@prompthon/video-contracts": "workspace:*",
+    "@prompthon/promeo-player": "workspace:*",
+    "@prompthon/promeo-contracts": "workspace:*",
     "fflate": "0.8.2"
   },
   "devDependencies": {

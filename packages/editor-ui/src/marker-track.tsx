@@ -9,7 +9,7 @@ import {
   type InteractionMarker,
   type VideoDocument,
   type ScenePlacement,
-} from "@prompthon/video-contracts";
+} from "@prompthon/promeo-contracts";
 import { formatTimecode } from "./studio-commands.js";
 import { useI18n } from "./i18n.js";
 

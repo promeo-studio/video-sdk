@@ -2,7 +2,7 @@
 import React, { useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import type { PlayerRef } from "@remotion/player";
-import type { ResolvedInteractionMarker } from "@prompthon/video-contracts";
+import type { ResolvedInteractionMarker } from "@prompthon/promeo-contracts";
 import { SectionPlayback, type SectionHold } from "./section-playback.js";
 
 export function SectionControls({

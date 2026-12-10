@@ -1,8 +1,8 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Film, FolderOpen, Plus, Search, Settings as SettingsIcon } from "lucide-react";
-import type { RendererRegistry } from "@prompthon/video-renderer";
-import { createDocument, diffGraph, projectData, scenes, segments, updateNode, type AssetRef, type VideoDocument } from "@prompthon/video-contracts";
-import type { LocalWorkspaceInfo, ProjectSummary, SequenceGroup, StorageBinding, StudioHost } from "@prompthon/video-studio-core";
+import type { RendererRegistry } from "@prompthon/promeo-renderer";
+import { createDocument, diffGraph, projectData, scenes, segments, updateNode, type AssetRef, type VideoDocument } from "@prompthon/promeo-contracts";
+import type { LocalWorkspaceInfo, ProjectSummary, SequenceGroup, StorageBinding, StudioHost } from "@prompthon/promeo-studio-core";
 import { VideoEditor } from "./editor.js";
 import { createLocalEditorServices, createLocalHost } from "./host.js";
 import { PromeoBrand } from "./brand.js";
