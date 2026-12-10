@@ -2,6 +2,7 @@ import { clone, nodeData, parentId, setNodeData } from "./graph.js";
 import type {
   Json,
   JsonObject,
+  ProjectData,
   SegmentData,
   VideoChange,
   VideoDocument,
@@ -129,6 +130,15 @@ export function moveSegment(
   );
   return next;
 }
+function withMarkerMap(issue: VideoIssue) {
+  if (issue.kind !== "root") return issue;
+  const data = nodeData<ProjectData>(issue);
+  // Concurrent first inserts into an optional map must merge like later inserts.
+  return data.interactionMarkers ? issue : {
+    ...issue, metadata: { ...issue.metadata, video: { ...data, interactionMarkers: {} } },
+  };
+}
+
 /** Reapply edits made while a save was in flight, without replacing remote edits. */
 export function overlayDraft(
   submitted: VideoDocument,
@@ -177,7 +187,7 @@ export function overlayDraft(
       wanted = current.graph.issues.find((i) => i.id === u.issueId),
       remote = next.graph.issues.find((i) => i.id === u.issueId);
     if (old && wanted && remote)
-      Object.assign(remote, overlay(old, wanted, remote));
+      Object.assign(remote, overlay(withMarkerMap(old), withMarkerMap(wanted), withMarkerMap(remote)));
   }
   const structural = { ...changes, updateIssues: [] };
   next.graph = applyChangeLocally(next.graph, structural);

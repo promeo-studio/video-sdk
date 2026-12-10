@@ -285,6 +285,7 @@ export function createDocument(
         locale: "zh",
         background: "#14161d",
         description: "",
+        interactionMarkers: {},
       },
     },
     tags: [],

@@ -62,6 +62,16 @@ export interface Transition {
   durationInFrames: number;
   direction?: "left" | "right" | "up" | "down";
 }
+export interface InteractionMarker {
+  id: string;
+  sceneId: string;
+  localFrame: number;
+  label?: string;
+  kind: "pause";
+}
+export interface ResolvedInteractionMarker extends InteractionMarker {
+  frame: number;
+}
 export interface ProjectData {
   name: string;
   width: number;
@@ -70,6 +80,7 @@ export interface ProjectData {
   locale: string;
   background: string;
   description: string;
+  interactionMarkers?: Record<string, InteractionMarker>;
 }
 export interface SceneData {
   body: string;

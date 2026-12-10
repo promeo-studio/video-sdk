@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   assertLayerPlacement,
+  assertInteractionMarkerEdit,
+  assertPublishableInteractionMarkers,
   clone,
   diffGraph,
   hasChanges,
@@ -49,6 +51,7 @@ export function useStudio(initial: VideoDocument, transport?: StudioTransport) {
   const key = transport
     ? `${transport.identity}:${transport.teamId}:${transport.projectId}`
     : `local:${initial.projectId}`;
+  const publishedLive = !!transport && snapshot.publication.mode === "live" && !!snapshot.publication.publishedAt;
   const adopt = useCallback((d: VideoDocument) => {
     current.current = d;
     setDocument(d);
@@ -144,11 +147,15 @@ export function useStudio(initial: VideoDocument, transport?: StudioTransport) {
     };
     if (!pending.current) {
       try {
+        validateGraph(operation.submitted.graph);
+        assertInteractionMarkerEdit(operation.submitted.graph, base.current.graph);
+        if (publishedLive) assertPublishableInteractionMarkers(operation.submitted.graph);
         assertLayerPlacement(operation.submitted.graph, base.current.graph);
       } catch (error) {
         setError((error as Error).message);
         setStatus("有冲突 · 内容已保留");
-        return Promise.resolve(false);
+        return persist(key, { document: current.current, base: base.current, pending: null })
+          .then(() => false, () => false);
       }
     }
     busy.current = true;
@@ -202,13 +209,16 @@ export function useStudio(initial: VideoDocument, transport?: StudioTransport) {
         if (e instanceof VideoApiError && e.status === 409 && transport) {
           try {
             const remote = await transport.get();
-            if (e.detail.code === "video_layer_overlap_conflict") {
+            if (e.detail.code === "video_layer_overlap_conflict" || e.detail.code === "video_marker_conflict") {
               const next = overlayDraft(operation.base, current.current, remote.document);
-              base.current = remote.document;
               pending.current = null;
               setSnapshot(remote);
-              adopt(next);
-              await persist(key, { document: next, base: remote.document, pending: null });
+              let adoptable = true;
+              // A concurrent insertion at the same frame cannot be stored as a valid draft.
+              // Keep the author's original working copy and certified base so a move can retry.
+              try { validateGraph(next.graph); } catch { adoptable = false; }
+              if (adoptable) { base.current = remote.document; adopt(next); }
+              await persist(key, { document: current.current, base: base.current, pending: null });
             } else {
               setConflict({ pending: operation, remote: remote.document, detail: e.detail });
             }
@@ -238,7 +248,7 @@ export function useStudio(initial: VideoDocument, transport?: StudioTransport) {
     })();
     inFlight.current = task;
     return task;
-  }, [key, transport, adopt, revoked, conflict]);
+  }, [key, transport, adopt, revoked, conflict, publishedLive]);
   useEffect(() => {
     if (!ready || conflict || revoked) return;
     const timer = setTimeout(() => void save(), 700);
@@ -258,6 +268,7 @@ export function useStudio(initial: VideoDocument, transport?: StudioTransport) {
             ? update(clone(current.current))
             : update;
         validateGraph(next.graph);
+        assertInteractionMarkerEdit(next.graph, current.current.graph);
         assertLayerPlacement(next.graph, current.current.graph);
         if (!transport)
           history(
@@ -307,7 +318,6 @@ export function useStudio(initial: VideoDocument, transport?: StudioTransport) {
           const next = overlayDraft(before, wanted, current.current);
           assertLayerPlacement(next.graph, current.current.graph);
           adopt(next);
-          base.current = current.current;
           if (redo)
             history(
               [...undoPast.current, entry],

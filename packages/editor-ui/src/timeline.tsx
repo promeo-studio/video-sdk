@@ -15,12 +15,15 @@ import { patchSegments } from "./commands.js";
 import { dragClips, removeDanglingTransitions, selectedClips, splitAt, trimWithRipple } from "./studio-commands.js";
 import { layerParents, timelineLayers } from "./layer-order.js";
 import { useLayerSort } from "./layer-sort.js";
+import { MarkerTrack } from "./marker-track.js";
 
 export type TimelineTool = "select" | "razor" | "hand";
 export type TimelineCommand = "split" | "duplicate" | "copy" | "cut" | "paste" | "delete" | "ripple-delete" |
   "trim-left" | "trim-right" | "freeze" | "detach" | "merge" | "expand" | "link" | "unlink" |
   "fit" | "fill" | "mirror" | "rotate" | "mute" | "reverse" | "captions" | "extract-audio";
 type Props = {
+  interactiveStops?: boolean;
+  sceneId: string;
   document: VideoDocument;
   readDocument: () => VideoDocument;
   canEdit: boolean;
@@ -340,6 +343,9 @@ export function Timeline(props: Props) {
               .map(s => <span key={s} style={{ left: s * fps * zoom }}>{s}s</span>)}
           </div>
         </div>
+        {props.interactiveStops && <MarkerTrack document={document} readDocument={props.readDocument}
+          canEdit={props.canEdit} sceneId={props.sceneId} frame={frame} ordered={ordered} onSeek={onSeek}
+          onEdit={onEdit} onError={onError} address={address} pointer={pointer} zoom={zoom} width={width} />}
         <div className="vs-scene-ruler">
           <div className="vs-track-label sticky">{t("场景")}</div>
           <div style={{ position: "relative", width, height: 25 }}>

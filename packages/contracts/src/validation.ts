@@ -12,6 +12,7 @@ import {
   type VideoGraph,
 } from "./types.js";
 import { nodeData, parentId, projectData, scenes } from "./graph.js";
+import { resolveInteractionMarkers } from "./interaction-markers.js";
 
 export class VideoValidationError extends Error {
   constructor(
@@ -220,6 +221,19 @@ export function validateGraph(graph: VideoGraph): void {
     }
   }
   const ordered = scenes(graph);
+  if (p.interactionMarkers !== undefined) {
+    const markers = p.interactionMarkers;
+    assert(markers && typeof markers === "object" && !Array.isArray(markers), "video_marker_invalid");
+    for (const [id, marker] of Object.entries(markers)) {
+      assert(marker && marker.id === id && id.length > 0 && id.length <= 240 &&
+        marker.kind === "pause" && typeof marker.sceneId === "string" && marker.sceneId.length > 0 &&
+        marker.sceneId.length <= 240 && integer(marker.localFrame) &&
+        (marker.label === undefined || (typeof marker.label === "string" && marker.label.length <= 240)) &&
+        Object.keys(marker).every(key => ["id", "sceneId", "localFrame", "label", "kind"].includes(key)), "video_marker_invalid");
+    }
+    const { stops } = resolveInteractionMarkers(graph, ordered);
+    assert(stops.every((stop, i) => i === 0 || stop.frame !== stops[i - 1]!.frame), "video_marker_collision");
+  }
   for (let index = 0; index < ordered.length; index++) {
     const s = ordered[index]!;
     if (index < ordered.length - 1)
@@ -235,6 +249,21 @@ export function validateGraph(graph: VideoGraph): void {
       );
   }
 }
+/** A scene edit may strand an existing stop. A new or moved stop must fit its owner. */
+export function assertInteractionMarkerEdit(graph: VideoGraph, previous: VideoGraph) {
+  const { stranded } = resolveInteractionMarkers(graph);
+  if (!stranded.length) return;
+  const prior = projectData(previous)?.interactionMarkers ?? {};
+  for (const marker of stranded) {
+    const before = prior[marker.id];
+    assert(before?.sceneId === marker.sceneId && before.localFrame === marker.localFrame, "video_marker_out_of_range");
+  }
+}
+
+export function assertPublishableInteractionMarkers(graph: VideoGraph) {
+  assert(resolveInteractionMarkers(graph).stranded.length === 0, "video_marker_repair_required");
+}
+
 export function validateSegment(d: SegmentData): void {
   assert(
     d &&

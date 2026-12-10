@@ -97,6 +97,10 @@ export const english: Record<string, string> = {
   ...editorEnglish,
 };
 Object.assign(english, {
+  video_marker_invalid: "Invalid pause marker.",
+  video_marker_collision: "A pause marker already occupies this frame.",
+  video_marker_out_of_range: "Place the marker inside its owning scene.",
+  video_marker_repair_required: "Move or remove out-of-range pause markers before publishing.",
   增长曲线: "Growth curve",
   "一个想法，三个步骤": "One idea, three steps",
   "Prompthon · 汇聚": "Prompthon · Together",
@@ -108,6 +112,11 @@ Object.assign(
   optionChinese,
 );
 Object.assign(chinese, errorChinese, {
+  video_marker_invalid: "暂停标记无效。",
+  video_marker_collision: "此帧已有暂停标记。",
+  video_marker_out_of_range: "请将标记放在所属场景内。",
+  video_marker_repair_required: "请在发布前移动或删除超出场景范围的暂停标记。",
+  Previous: "上一步", Next: "下一步",
   "Open in Community": "在 Community 打开",
   "Earlier browser drafts": "旧版浏览器草稿",
   "Import a copy into this workspace. The original browser draft is preserved.":

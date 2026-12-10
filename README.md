@@ -42,6 +42,12 @@ export function Editor() {
 
 The editor supports browser-local drafts. To connect your own persistence and media services, supply a [StudioHost](packages/studio-core/README.md). Host setup and transports are documented in the [Editor UI README](packages/editor-ui/README.md).
 
+### Interactive sections
+
+Pass `interactiveStops` to `VideoEditor` and the corresponding `VideoPlayer`, `VideoArchivePlayer`, or `PlaybackPage`. Authors add a **Pause marker** at the playhead and choose its scene when two scenes overlap. **Next** resumes from the held frame. **Previous** returns to the preceding stop or the start. MP4 exports play straight through. Hosts can call `assertPublishableInteractionMarkers(graph)` before publishing a revision.
+
+Open either example with `?interactiveStops=1` to try the 30 fps project. The first stop falls eight seconds into a moving square and a continuous tone, during the overlap between the two scenes. The second stop is at nine seconds. [Editable example project](examples/interactive-sections.prompthon.zip)
+
 ## Build from source
 
 Use Node 24 and pnpm 10.23.0.

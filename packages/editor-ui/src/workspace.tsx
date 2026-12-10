@@ -30,12 +30,14 @@ function CommunityWorkspace({
   base = "",
   teamId: fixedTeam,
   allowLocal = false,
+  interactiveStops = false,
   localExportBase = "",
   registry,
 }: {
   base?: string;
   teamId?: string;
   allowLocal?: boolean;
+  interactiveStops?: boolean;
   localExportBase?: string;
   registry?: RendererRegistry;
 }) {
@@ -156,6 +158,7 @@ function CommunityWorkspace({
   if (initial)
     return (
       <VideoEditor
+        interactiveStops={interactiveStops}
         key={`${local ? "local" : identity}:${initial.projectId}`}
         initial={initial}
         transport={transport}

@@ -37,10 +37,11 @@ function readRecent(key: string) {
   try { return JSON.parse(localStorage.getItem(key) ?? "{}") as Record<string, number>; } catch { return {}; }
 }
 
-export function LocalWorkspace(props: LocaleProps & { base?: string; registry?: RendererRegistry }) {
+type LocalWorkspaceProps = { base?: string; registry?: RendererRegistry; interactiveStops?: boolean };
+export function LocalWorkspace(props: LocaleProps & LocalWorkspaceProps) {
   return <I18nProvider {...props}><LocalWorkspaceContent {...props} /></I18nProvider>;
 }
-function LocalWorkspaceContent({ base = "", registry }: { base?: string; registry?: RendererRegistry }) {
+function LocalWorkspaceContent({ base = "", registry, interactiveStops }: LocalWorkspaceProps) {
   const { t } = useI18n();
   const services = useMemo(() => createLocalEditorServices(base), [base]);
   const [info, setInfo] = useState<LocalWorkspaceInfo | null>(null);
@@ -185,7 +186,7 @@ function LocalWorkspaceContent({ base = "", registry }: { base?: string; registr
     } else await finish(await saveArchive(file, name.trim() || undefined));
   };
   const workspaceSettings = info ? <LocalSettings base={base} info={info} onRefresh={async () => { await refresh(); }} /> : undefined;
-  if (active && host) return <VideoEditor key={active.summary.id} initial={active.document} host={host}
+  if (active && host) return <VideoEditor interactiveStops={interactiveStops} key={active.summary.id} initial={active.document} host={host}
     registry={localRenderers.registry} editorServices={selectedBinding.kind === "prompthon" || !toolsAvailable ? undefined : services}
     workspaceSettings={workspaceSettings}
     onHome={() => { setActive(null); void refresh().catch(e => setError(e.message)); }}

@@ -1,4 +1,8 @@
 export const workbenchChinese: Record<string, string> = {
+  "Pause marker": "暂停标记", "Pause at {time}": "在 {time} 暂停", "Frame {frame}": "第 {frame} 帧",
+  "Marker label": "标记名称", "Owning scene": "所属场景", "Confirm marker": "确认标记",
+  "Removed scene": "已删除的场景", "Repair before publishing": "请在发布前修正标记",
+  "Move to playhead": "移到播放头", "Delete marker": "删除标记", "Choose a frame inside a scene.": "请选择场景内的一帧。",
   "Projects": "工程", "Search projects": "搜索工程", "Sort projects": "工程排序", "Name": "名称",
   "Recent": "最近打开", "Last modified": "最后修改", "No matching projects.": "没有符合条件的工程。",
   "Aspect ratio": "画面比例", "Custom": "自定义", "Frame rate": "帧率", "Background": "背景", "Color": "颜色",

@@ -2,8 +2,10 @@ import React, { useState } from "react";
 import { createRoot } from "react-dom/client";
 import { VideoArchivePlayer } from "@prompthon/video-player";
 import sampleUrl from "../signal-study.prompthon.zip?url";
+import sectionsUrl from "../interactive-sections.prompthon.zip?url";
 
-const response = await fetch(sampleUrl);
+const interactiveStops = new URLSearchParams(location.search).get("interactiveStops") === "1";
+const response = await fetch(interactiveStops ? sectionsUrl : sampleUrl);
 if (!response.ok) throw new Error("The sample project could not be loaded.");
 const sample = await response.blob();
 
@@ -26,7 +28,8 @@ function PlayerExample() {
         />
       </label>
       <div style={{ marginTop: 24 }}>
-        <VideoArchivePlayer source={archive} controls style={{ width: "100%" }} />
+        <VideoArchivePlayer source={archive} controls style={{ width: "100%" }}
+          interactiveStops={interactiveStops} />
       </div>
     </main>
   );

@@ -1,7 +1,8 @@
 "use client";
-import React, { forwardRef, memo } from "react";
+import React, { forwardRef, memo, useCallback, useMemo, useState } from "react";
 import { Player, Thumbnail, type PlayerRef } from "@remotion/player";
-import { duration, projectData } from "@prompthon/video-contracts";
+import { duration, projectData, resolveInteractionMarkers } from "@prompthon/video-contracts";
+import { SectionControls } from "./section-controls.js";
 import { VideoComposition, type VideoCompositionProps } from "./composition.js";
 import { missingRenderers } from "./registry.js";
 export const VideoPlayer = memo(
@@ -11,6 +12,8 @@ export const VideoPlayer = memo(
       controls?: boolean;
       loop?: boolean;
       autoPlay?: boolean;
+      interactiveStops?: boolean;
+      sectionLabels?: { previous: string; next: string };
       style?: React.CSSProperties;
     }
   >(
@@ -22,20 +25,31 @@ export const VideoPlayer = memo(
         controls = true,
         loop = false,
         autoPlay = false,
+        interactiveStops = false,
+        sectionLabels,
         style,
       },
       ref,
     ) => {
+      const [player, setPlayer] = useState<PlayerRef | null>(null);
+      const attach = useCallback((value: PlayerRef | null) => {
+        setPlayer(value);
+        if (typeof ref === "function") return ref(value);
+        if (ref) ref.current = value;
+      }, [ref]);
+      const stops = useMemo(() => interactiveStops ? resolveInteractionMarkers(document.graph).stops : [],
+        [interactiveStops, document.graph]);
+      const total = duration(document.graph);
       const p = projectData(document.graph),
         missing = missingRenderers(document, registry);
       if (missing.length)
         return <div role="alert">缺少渲染器：{missing.join(", ")}</div>;
       return (
-        <Player
-          ref={ref}
+        <><Player
+          ref={interactiveStops ? attach : ref}
           component={VideoComposition}
           inputProps={{ document, resolveAsset, registry }}
-          durationInFrames={duration(document.graph)}
+          durationInFrames={total}
           compositionWidth={p.width}
           compositionHeight={p.height}
           fps={p.fps}
@@ -44,6 +58,9 @@ export const VideoPlayer = memo(
           autoPlay={autoPlay}
           style={{ width: "100%", ...style }}
         />
+          {interactiveStops && player && stops.length > 0 && <SectionControls key={document.projectId}
+            player={player} stops={stops} lastFrame={total - 1} controls={controls} labels={sectionLabels} />}
+        </>
       );
     },
   ),

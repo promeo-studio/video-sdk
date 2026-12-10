@@ -27,11 +27,13 @@ function PlaybackContent({
   projectId,
   base = "",
   draft = false,
+  interactiveStops = false,
   registry,
 }: {
   projectId: string;
   base?: string;
   draft?: boolean;
+  interactiveStops?: boolean;
   registry?: RendererRegistry;
 }) {
   const { t: tr } = useI18n();
@@ -110,6 +112,8 @@ function PlaybackContent({
             <h1>{projectData(data.graph).name}</h1>
             <VideoPlayer
               document={data}
+              interactiveStops={interactiveStops}
+              sectionLabels={{ previous: tr("Previous"), next: tr("Next") }}
               resolveAsset={(a) => urls[`${a.id}@${a.version}`] ?? ""}
               registry={registry}
             />

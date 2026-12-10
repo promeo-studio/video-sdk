@@ -34,6 +34,8 @@ import {
 import { VideoPlayer, VideoThumbnail, type PlayerRef } from "@prompthon/video-renderer/player";
 import {
   duration,
+  assertPublishableInteractionMarkers,
+  resolveInteractionMarkers,
   projectData,
   renderingAssets,
   segments,
@@ -116,6 +118,7 @@ import {
 const jobRunning = (job: { status?: string } | null) => job && ["queued", "rendering"].includes(job.status ?? "");
 
 export interface VideoEditorProps extends LocaleProps {
+  interactiveStops?: boolean;
   host?: StudioHost;
   initial: VideoDocument;
   transport?: StudioTransport;
@@ -140,6 +143,7 @@ export function VideoEditor(props: VideoEditorProps) {
 }
 function VideoEditorContent({
   initial,
+  interactiveStops = false,
   transport: legacyTransport,
   host,
   registry,
@@ -223,6 +227,7 @@ function VideoEditorContent({
       ? `${transport.identity}:${transport.teamId}`
       : `local:${initial.projectId}`;
   const edit = (next: VideoDocument) => studio.edit(removeDanglingTransitions(next));
+  const markerTimeline = useMemo(() => resolveInteractionMarkers(document.graph), [document.graph]);
   const report = (error: unknown) => studio.setError(error instanceof Error ? error.message : String(error));
   const run = (operation: () => void) => { try { operation(); } catch (error) { report(error); } };
   const resolveMedia = useCallback(async (asset: AssetRef) =>
@@ -259,7 +264,7 @@ function VideoEditorContent({
       ref.removeEventListener("play", play);
       ref.removeEventListener("pause", pause);
     };
-  }, [studio.ready, assetError, assetKey, urls]);
+  }, [studio.ready, assetError, assetKey, urls, sourceMedia]);
   useEffect(() => {
     if (!scenes(document.graph).some((s) => s.issue.id === sceneId))
       setSceneId(scenes(document.graph)[0]?.issue.id ?? "");
@@ -359,6 +364,7 @@ function VideoEditorContent({
     ++sourceRequest.current;
     if (sourceMedia) setSourceMedia(null);
     const value = Math.max(0, Math.min(total - 1, Math.round(f)));
+    if (interactiveStops && markerTimeline.stops.length) player.current?.pause();
     player.current?.seekTo(value);
     setFrame(value);
   };
@@ -1194,6 +1200,8 @@ function VideoEditorContent({
                   resolveAsset={resolver}
                   registry={registry}
                   controls={false}
+                  interactiveStops={interactiveStops}
+                  sectionLabels={{ previous: tr("Previous"), next: tr("Next") }}
                 />
               )}
               {!sourceMedia && <div
@@ -1350,7 +1358,7 @@ function VideoEditorContent({
       </main>
       <PanelDivider orientation="horizontal" label={tr("Resize timeline")} value={view.timeline} min={146} max={510}
         reversed onResize={timeline => setView(v => ({ ...v, timeline }))} />
-      <Timeline document={document} readDocument={studio.latest} canEdit={!studio.revoked} selected={selected} onSelect={ids => {
+      <Timeline interactiveStops={interactiveStops} sceneId={sceneId} document={document} readDocument={studio.latest} canEdit={!studio.revoked} selected={selected} onSelect={ids => {
         setSelected(ids);
         if (sourceMedia) seek(frame);
         if (ids[0]) setTargetLayerId(parentId(document.graph, ids[0]) ?? "");
@@ -1571,6 +1579,7 @@ function VideoEditorContent({
               )}
               {dialog === "publish" && (
                 <>
+                  {markerTimeline.stranded.length > 0 && <p role="alert">{tr("video_marker_repair_required")}</p>}
                   <p>{tr("所有当前 Team 成员均可编辑和发布。")}</p>
                   <label className="vs-field">
                     <span>{tr("播放可见性")}</span>
@@ -1614,7 +1623,8 @@ function VideoEditorContent({
                     className="vs-primary"
                     onClick={async () => {
                       try {
-                        await studio.save();
+                        assertPublishableInteractionMarkers(studio.latest().graph);
+                        if (!(await studio.save())) return;
                         const current = await transport!.get();
                         if (
                           hasChanges(

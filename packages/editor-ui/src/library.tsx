@@ -37,6 +37,7 @@ import {
   VIDEO_KINDS,
   type VideoDocument,
   type SegmentData,
+  type ScenePlacement,
   type AssetRef,
 } from "@prompthon/video-contracts";
 import { templateList, applyTemplate } from "./templates.js";
@@ -45,6 +46,14 @@ import type { StudioTransport } from "./transport.js";
 import { stored, persist } from "./storage.js";
 import { AssetPreview } from "./asset-preview.js";
 import { localAsset } from "./assets.js";
+function swapScenes(document: VideoDocument, a: ScenePlacement, b: ScenePlacement) {
+  const first = updateNode(document, a.issue.id, { order: b.data.order });
+  const next = updateNode(first, b.issue.id, { order: a.data.order });
+  const last = scenes(next.graph).at(-1)!;
+  return last.data.transition.durationInFrames
+    ? updateNode(next, last.issue.id, { transition: { type: "none", durationInFrames: 0 } })
+    : next;
+}
 export const panels = [
   ["media", "Media", FolderOpen],
   ["scenes", "场景", Film],
@@ -405,32 +414,14 @@ export function Library({
                   <button
                     title={tr("上移场景")}
                     disabled={index === 0}
-                    onClick={() => {
-                      const previous = list[index - 1]!;
-                      let next = updateNode(document, s.issue.id, {
-                        order: previous.data.order,
-                      });
-                      next = updateNode(next, previous.issue.id, {
-                        order: s.data.order,
-                      });
-                      onEdit(next);
-                    }}
+                    onClick={() => onEdit(swapScenes(document, s, list[index - 1]!))}
                   >
                     <ArrowUp size={13} />
                   </button>
                   <button
                     title={tr("下移场景")}
                     disabled={index === list.length - 1}
-                    onClick={() => {
-                      const after = list[index + 1]!;
-                      let next = updateNode(document, s.issue.id, {
-                        order: after.data.order,
-                      });
-                      next = updateNode(next, after.issue.id, {
-                        order: s.data.order,
-                      });
-                      onEdit(next);
-                    }}
+                    onClick={() => onEdit(swapScenes(document, s, list[index + 1]!))}
                   >
                     <ArrowDown size={13} />
                   </button>
