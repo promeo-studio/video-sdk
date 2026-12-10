@@ -10,7 +10,7 @@ import {
   type VideoDocument,
   type SegmentData,
   type SceneData,
-} from "@prompthon/video-contracts";
+} from "@prompthon/promeo-contracts";
 import { CueEditor } from "./cue-editor.js";
 import { addKeyframe, patchSegments, detachAudio } from "./commands.js";
 export function Inspector({

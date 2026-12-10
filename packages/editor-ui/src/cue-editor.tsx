@@ -1,6 +1,6 @@
 import { useI18n } from "./i18n.js";
 import React from "react";
-import { id, type SegmentData } from "@prompthon/video-contracts";
+import { id, type SegmentData } from "@prompthon/promeo-contracts";
 export function CueEditor({
   data,
   onChange,

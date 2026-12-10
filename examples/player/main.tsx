@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { createRoot } from "react-dom/client";
-import { VideoArchivePlayer } from "@prompthon/video-player";
+import { VideoArchivePlayer } from "@prompthon/promeo-player";
 import sampleUrl from "../signal-study.prompthon.zip?url";
 import sectionsUrl from "../interactive-sections.prompthon.zip?url";
 

@@ -6,7 +6,7 @@ import {
   validateLottie,
   type AssetRef,
   type VideoDocument,
-} from "@prompthon/video-contracts";
+} from "@prompthon/promeo-contracts";
 
 export const VIDEO_ARCHIVE_LIMIT = 600 * 1024 * 1024;
 const EXPANDED_LIMIT = 650 * 1024 * 1024;

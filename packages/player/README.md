@@ -1,4 +1,4 @@
-# @prompthon/video-player
+# @prompthon/promeo-player
 
 Embeddable Prometheus Video Player for React 19. Play a complete `.prompthon.zip`
 or a protocol v1 JSON document inside another application. Uses the same
@@ -8,7 +8,7 @@ Composition as Studio and MP4 export, with Remotion pinned to 4.0.532.
 
 ```tsx
 import {useRef, useState} from 'react';
-import {VideoArchivePlayer, type PlayerRef} from '@prompthon/video-player';
+import {VideoArchivePlayer, type PlayerRef} from '@prompthon/promeo-player';
 
 function Preview() {
   const [file, setFile] = useState<File | null>(null);
@@ -40,7 +40,7 @@ injected into the host application.
 ## JSON documents and custom interfaces
 
 ```tsx
-import {VideoPlayer, VideoThumbnail} from '@prompthon/video-player';
+import {VideoPlayer, VideoThumbnail} from '@prompthon/promeo-player';
 
 <VideoPlayer document={document} resolveAsset={resolvePinnedAsset} registry={registry} />;
 <VideoThumbnail document={document} resolveAsset={resolvePinnedAsset} registry={registry} frame={30} />;
@@ -48,7 +48,7 @@ import {VideoPlayer, VideoThumbnail} from '@prompthon/video-player';
 
 The resolver is synchronous; the host obtains and refreshes version-pinned asset
 URLs before mounting. `VideoPlayer` and `VideoThumbnail` preserve the renderer's
-existing API. Existing `@prompthon/video-renderer/player` and `/archive` imports
+existing API. Existing `@prompthon/promeo-renderer/player` and `/archive` imports
 remain compatible.
 
 For a custom React interface, `useVideoArchive()` returns `status`, `source`,
@@ -68,7 +68,7 @@ return opened ? <VideoPlayer key={opened.key}
   resolveAsset={opened.playback.resolveAsset} /> : null;
 ```
 
-For non-React integrations, `@prompthon/video-player/archive` exports
+For non-React integrations, `@prompthon/promeo-player/archive` exports
 `VideoArchiveSession` with the same `open`, `close`, `getSnapshot` and `subscribe`
 API, plus `readVideoArchive` and `createArchivePlayback`. This entry imports no
 React. Call `close()` and unsubscribe when destroying a custom session. When

@@ -1,5 +1,5 @@
 import { stored, persist } from "./storage.js";
-import type { StudioCapabilities } from "@prompthon/video-studio-core";
+import type { StudioCapabilities } from "@prompthon/promeo-studio-core";
 import {
   id,
   referencedAssets,
@@ -10,7 +10,7 @@ import {
   type AssetAccess,
   type Publication,
   type RendererRef,
-} from "@prompthon/video-contracts";
+} from "@prompthon/promeo-contracts";
 export class VideoApiError extends Error {
   constructor(
     readonly detail: {

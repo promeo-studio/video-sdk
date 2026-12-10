@@ -4,7 +4,7 @@ import {
   referencedAssets,
   type VideoDocument,
   type AssetRef,
-} from "@prompthon/video-contracts";
+} from "@prompthon/promeo-contracts";
 import { stored, persist } from "./storage.js";
 import type { StudioTransport } from "./transport.js";
 export function download(blob: Blob, name: string) {

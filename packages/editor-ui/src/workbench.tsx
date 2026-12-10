@@ -3,7 +3,7 @@ import { useI18n } from "./i18n.js";
 import { clearPreviewCache } from "./asset-preview.js";
 import { clearAudioPeaks } from "./audio-peaks.js";
 import type { TimelineCommand } from "./timeline.js";
-import type { EditorExportOptions, EditorServices } from "@prompthon/video-studio-core";
+import type { EditorExportOptions, EditorServices } from "@prompthon/promeo-studio-core";
 import { MediaSetup } from "./media-panel.js";
 
 const defaults = {

@@ -6,7 +6,7 @@ import type {
   VideoChange,
   Publication,
   RendererRef,
-} from "@prompthon/video-contracts";
+} from "@prompthon/promeo-contracts";
 export type StudioLocale = "zh-CN" | "en";
 export type StorageBinding =
   | { kind: "local" }

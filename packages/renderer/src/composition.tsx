@@ -25,7 +25,7 @@ import {
   type AssetRef,
   type SegmentData,
   type VideoDocument,
-} from "@prompthon/video-contracts";
+} from "@prompthon/promeo-contracts";
 import { animated, animationStyle, transitionStyle, clamp } from "./motion.js";
 import {
   missingRenderers,

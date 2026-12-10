@@ -1,6 +1,6 @@
 /** Node-only entry: never re-export this module from the browser entry. */
 import { createHash } from "node:crypto";
-import { parseDocument, type VideoDocument } from "@prompthon/video-contracts";
+import { parseDocument, type VideoDocument } from "@prompthon/promeo-contracts";
 export function fixedRenderSnapshot(input: unknown): {
   document: VideoDocument;
   sha256: string;

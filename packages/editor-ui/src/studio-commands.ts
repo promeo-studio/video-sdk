@@ -2,7 +2,7 @@ import {
   clone, defaultSegment, id, nodeData, projectData, removeNode, scenes, segments,
   studioClip, supportsStudioClip, updateStudioClip,
   type AssetRef, type LayerData, type SegmentData, type SegmentPlacement, type StudioClip, type VideoDocument,
-} from "@prompthon/video-contracts";
+} from "@prompthon/promeo-contracts";
 import { addLayer, deleteSegments, insertSegment, moveClip, patchSegments, splitSegment, trimSegment } from "./commands.js";
 
 export function selectedClips(doc: VideoDocument, selection: string[], linked = false) {

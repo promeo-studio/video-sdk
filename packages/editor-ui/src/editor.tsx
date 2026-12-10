@@ -31,7 +31,7 @@ import {
   ChevronLeft,
   ChevronRight,
 } from "lucide-react";
-import { VideoPlayer, VideoThumbnail, type PlayerRef } from "@prompthon/video-renderer/player";
+import { VideoPlayer, VideoThumbnail, type PlayerRef } from "@prompthon/promeo-renderer/player";
 import {
   duration,
   assertPublishableInteractionMarkers,
@@ -64,8 +64,8 @@ import {
   type AssetRef,
   type Publication,
   type LayerData,
-} from "@prompthon/video-contracts";
-import { effectFilter, type RendererRegistry } from "@prompthon/video-renderer";
+} from "@prompthon/promeo-contracts";
+import { effectFilter, type RendererRegistry } from "@prompthon/promeo-renderer";
 import { RendererInstaller } from "./renderer-installer.js";
 import { ConflictReview } from "./conflicts.js";
 import { Library, panels } from "./library.js";
@@ -90,7 +90,7 @@ import {
 import type { StudioTransport } from "./transport.js";
 import { legacyTransportCapabilities } from "./transport.js";
 import { PromeoBrand } from "./brand.js";
-import { mediaOperations, type EditorExportOptions, type EditorServices, type MediaOperation, type MediaRange, type MediaTask, type MediaTaskInput, type StudioHost } from "@prompthon/video-studio-core";
+import { mediaOperations, type EditorExportOptions, type EditorServices, type MediaOperation, type MediaRange, type MediaTask, type MediaTaskInput, type StudioHost } from "@prompthon/promeo-studio-core";
 import {
   addAdjustment, deleteClips, expandCompound, formatTimecode, freezeAt, mergeClips, parseTimecode,
   patchStudio, putTransition, removeDanglingTransitions, rippleTrim, selectedClips, setLinked, splitAt,
@@ -106,7 +106,7 @@ import { serializeSrt } from "./captions.js";
 import { usePreviewProxies } from "./proxies.js";
 import { SoundLibrary } from "./sound-library.js";
 import { CanvasGuides } from "./canvas-guides.js";
-import { replaceAssetRefs } from "@prompthon/video-studio-core";
+import { replaceAssetRefs } from "@prompthon/promeo-studio-core";
 import { HostTransport } from "./host.js";
 import { LocalAssets } from "./local-assets.js";
 import {

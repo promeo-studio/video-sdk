@@ -1,5 +1,5 @@
 {
-  "name": "@prompthon/video-player",
+  "name": "@prompthon/promeo-player",
   "version": "0.1.2",
   "type": "module",
   "license": "Apache-2.0",
@@ -30,8 +30,8 @@
     "react-dom": "^19.0.0"
   },
   "dependencies": {
-    "@prompthon/video-contracts": "workspace:^",
-    "@prompthon/video-renderer": "workspace:^"
+    "@prompthon/promeo-contracts": "workspace:^",
+    "@prompthon/promeo-renderer": "workspace:^"
   },
   "repository": {
     "type": "git",

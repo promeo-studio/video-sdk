@@ -1,7 +1,7 @@
 import React from "react";
 import { createRoot } from "react-dom/client";
-import { VideoEditor, importArchive } from "@prompthon/video-editor-ui";
-import "@prompthon/video-editor-ui/styles.css";
+import { VideoEditor, importArchive } from "@prompthon/promeo-editor-ui";
+import "@prompthon/promeo-editor-ui/styles.css";
 import sampleUrl from "../signal-study.prompthon.zip?url";
 import sectionsUrl from "../interactive-sections.prompthon.zip?url";
 import { upgradeSignalStudyDraft } from "./signal-study-draft.js";

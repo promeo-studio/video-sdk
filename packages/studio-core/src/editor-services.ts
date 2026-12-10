@@ -1,4 +1,4 @@
-import type { AssetRef, Cue, VideoDocument } from "@prompthon/video-contracts";
+import type { AssetRef, Cue, VideoDocument } from "@prompthon/promeo-contracts";
 import type { ExportJob } from "./ports.js";
 
 export type ExportFormat = "mp4" | "wav" | "png";

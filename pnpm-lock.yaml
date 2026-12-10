@@ -29,10 +29,10 @@ importers:
 
   examples/editor:
     dependencies:
-      '@prompthon/video-contracts':
+      '@prompthon/promeo-contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
-      '@prompthon/video-editor-ui':
+      '@prompthon/promeo-editor-ui':
         specifier: workspace:*
         version: link:../../packages/editor-ui
       react:
@@ -48,10 +48,10 @@ importers:
 
   examples/player:
     dependencies:
-      '@prompthon/video-contracts':
+      '@prompthon/promeo-contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
-      '@prompthon/video-player':
+      '@prompthon/promeo-player':
         specifier: workspace:*
         version: link:../../packages/player
       fflate:
@@ -72,13 +72,13 @@ importers:
 
   packages/editor-ui:
     dependencies:
-      '@prompthon/video-contracts':
+      '@prompthon/promeo-contracts':
         specifier: workspace:^
         version: link:../contracts
-      '@prompthon/video-renderer':
+      '@prompthon/promeo-renderer':
         specifier: workspace:^
         version: link:../renderer
-      '@prompthon/video-studio-core':
+      '@prompthon/promeo-studio-core':
         specifier: workspace:^
         version: link:../studio-core
       '@remotion/player':
@@ -102,10 +102,10 @@ importers:
 
   packages/player:
     dependencies:
-      '@prompthon/video-contracts':
+      '@prompthon/promeo-contracts':
         specifier: workspace:^
         version: link:../contracts
-      '@prompthon/video-renderer':
+      '@prompthon/promeo-renderer':
         specifier: workspace:^
         version: link:../renderer
       react:
@@ -117,7 +117,7 @@ importers:
 
   packages/renderer:
     dependencies:
-      '@prompthon/video-contracts':
+      '@prompthon/promeo-contracts':
         specifier: workspace:^
         version: link:../contracts
       '@remotion/lottie':
@@ -148,7 +148,7 @@ importers:
 
   packages/studio-core:
     dependencies:
-      '@prompthon/video-contracts':
+      '@prompthon/promeo-contracts':
         specifier: workspace:^
         version: link:../contracts
 

@@ -1,8 +1,8 @@
 "use client";
 import React, { forwardRef, useEffect, useRef } from "react";
-import { VideoPlayer, type PlayerRef } from "@prompthon/video-renderer/player";
-import { missingRenderers } from "@prompthon/video-renderer";
-import type { PlayableVideoArchive } from "@prompthon/video-renderer/archive";
+import { VideoPlayer, type PlayerRef } from "@prompthon/promeo-renderer/player";
+import { missingRenderers } from "@prompthon/promeo-renderer";
+import type { PlayableVideoArchive } from "@prompthon/promeo-renderer/archive";
 import type { VideoArchiveSource } from "./session.js";
 import { useVideoArchive } from "./use-video-archive.js";
 

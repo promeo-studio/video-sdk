@@ -1,12 +1,12 @@
-# @prompthon/video-editor-ui
+# @prompthon/promeo-editor-ui
 
 The same React 19 Editor runs in Community and in the independent local App.
-Import `@prompthon/video-editor-ui/styles.css`. Browser entry points contain no
+Import `@prompthon/promeo-editor-ui/styles.css`. Browser entry points contain no
 SQLite, filesystem, AWS credential provider or encoding worker.
 
 ```tsx
-import {LocalWorkspace, VideoEditor} from '@prompthon/video-editor-ui';
-import '@prompthon/video-editor-ui/styles.css';
+import {LocalWorkspace, VideoEditor} from '@prompthon/promeo-editor-ui';
+import '@prompthon/promeo-editor-ui/styles.css';
 
 // Complete local project chooser. Proxy /api/video-local to the local Node service.
 <LocalWorkspace defaultLocale="en" />
@@ -16,7 +16,7 @@ import '@prompthon/video-editor-ui/styles.css';
   locale={locale} onLocaleChange={setLocale} />
 ```
 
-`StudioHost` is exported from `@prompthon/video-studio-core`; it supplies
+`StudioHost` is exported from `@prompthon/promeo-studio-core`; it supplies
 `projects`, `assets`, optional `exports`, a stable workspace/account `scope`, and
 explicit capabilities. Local projects have `teamId: null`; do not invent a Team.
 `createLocalHost({base, scope, binding})` connects those ports to the local Node
@@ -37,4 +37,4 @@ package, independently of the Editor and service.
 
 Set `interactiveStops` on the editor and its corresponding playback page to
 enable scene-owned pause markers. Use `assertPublishableInteractionMarkers`
-from `@prompthon/video-contracts` to reject unresolved markers before publication.
+from `@prompthon/promeo-contracts` to reject unresolved markers before publication.

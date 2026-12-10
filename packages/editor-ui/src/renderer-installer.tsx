@@ -4,11 +4,11 @@ import {
   segments,
   type VideoDocument,
   type RendererRef,
-} from "@prompthon/video-contracts";
+} from "@prompthon/promeo-contracts";
 import {
   missingRenderers,
   type RendererRegistry,
-} from "@prompthon/video-renderer";
+} from "@prompthon/promeo-renderer";
 import type { StudioTransport } from "./transport.js";
 
 export function RendererInstaller({

@@ -5,7 +5,7 @@ export {
   VIDEO_ARCHIVE_LIMIT,
   type PortableVideoArchive,
   type PlayableVideoArchive,
-} from "@prompthon/video-renderer/archive";
+} from "@prompthon/promeo-renderer/archive";
 export {
   VideoArchiveSession,
   type VideoArchiveSource,

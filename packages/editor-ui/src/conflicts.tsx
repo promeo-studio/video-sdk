@@ -1,6 +1,6 @@
 import { useI18n } from "./i18n.js";
 import React from "react";
-import type { VideoDocument } from "@prompthon/video-contracts";
+import type { VideoDocument } from "@prompthon/promeo-contracts";
 export function ConflictReview({
   base,
   remote,

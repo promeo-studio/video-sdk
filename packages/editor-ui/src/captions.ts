@@ -1,4 +1,4 @@
-import { id, type Cue } from "@prompthon/video-contracts";
+import { id, type Cue } from "@prompthon/promeo-contracts";
 const time = (value: string) => {
   const t = value.trim().replace(",", ".").split(":").map(Number);
   return t.reduce((sum, n) => sum * 60 + n, 0);
