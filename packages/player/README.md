@@ -23,6 +23,7 @@ function Preview() {
 ```
 
 `source` accepts a `File`/`Blob`, `Uint8Array`, `ArrayBuffer`, or `null` to close.
+Set `interactiveStops` to honor the project's pause markers during playback.
 Keep the source object stable between renders. The component validates JSON and
 media checksums, owns Blob URLs, rejects stale loads, and releases media when
 replaced, closed or unmounted. It works under React Strict Mode. The forwarded

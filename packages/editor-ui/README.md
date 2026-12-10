@@ -1,4 +1,4 @@
-# @prompthon/video-editor-ui 0.2
+# @prompthon/video-editor-ui
 
 The same React 19 Editor runs in Community and in the independent local App.
 Import `@prompthon/video-editor-ui/styles.css`. Browser entry points contain no
@@ -34,3 +34,7 @@ workspace exposes its earlier IndexedDB drafts; these are distinct from durable
 SQLite projects. The new `LocalWorkspace` can import earlier drafts from the same
 browser origin without deleting them. The readonly Player remains in the renderer
 package, independently of the Editor and service.
+
+Set `interactiveStops` on the editor and its corresponding playback page to
+enable scene-owned pause markers. Use `assertPublishableInteractionMarkers`
+from `@prompthon/video-contracts` to reject unresolved markers before publication.
