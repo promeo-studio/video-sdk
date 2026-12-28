@@ -265,7 +265,7 @@ function LocalWorkspaceContent({ base = "", registry, interactiveStops }: LocalW
             <button disabled={!host || busy} onClick={() => input.current?.click()}><FolderOpen size={16} />{t("Import project")}</button>
           </div>
         </div>
-        <input ref={input} aria-label={t("Import project")} type="file" hidden accept=".zip,.json" onChange={e => {
+        <input ref={input} aria-label={t("Import project")} type="file" hidden accept=".prv,.promeo,.zip,.json" onChange={e => {
           const file = e.target.files?.[0]; e.target.value = "";
           if (file) void run(() => importFile(file));
         }} />

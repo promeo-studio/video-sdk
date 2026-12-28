@@ -1,3 +1,5 @@
+import { captureField, captureModes, revealModes, submissionModes, supportsCapture, choiceKinds } from "./capture.js";
+import { blockAsset } from "./sheet.js";
 import { studioClip, validStudioClip } from "./studio-clip.js";
 import {
   VIDEO_KINDS,
@@ -89,6 +91,52 @@ export function validateAsset(value: unknown): asserts value is AssetRef {
       "video_asset_duration_invalid",
     );
 }
+const record = (v: unknown) => !!v && typeof v === "object" && !Array.isArray(v);
+const identifier = (v: unknown) => typeof v === "string" && /^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,255}$/.test(v);
+
+function validateSceneSheet(scene: SceneData, sheets: Set<string>) {
+  const { sheet, layout, completionRequirements: requirements } = scene;
+  assert(!("sheetRef" in scene), "video_sheet_not_hydrated");
+  if (sheet === undefined) {
+    assert(!layout && !requirements, "video_sheet_missing");
+    return;
+  }
+  const only = (value: object, keys: string[]) => Object.keys(value).every(k => keys.includes(k));
+  assert(record(sheet) && only(sheet, ["sheetId","revision","title","blocks","metadata"]) && identifier(sheet.sheetId) && !sheets.has(sheet.sheetId) &&
+    integer(sheet.revision) && Array.isArray(sheet.blocks) && sheet.blocks.length <= 1000 &&
+    (sheet.title === undefined || (record(sheet.title) && only(sheet.title, ["default","translations"]) &&
+      typeof sheet.title.default === "string" && sheet.title.default.length >= 1 && sheet.title.default.length <= 4000 &&
+      (sheet.title.translations === undefined || (record(sheet.title.translations) &&
+        Object.values(sheet.title.translations).every(v => typeof v === "string" && v.length <= 4000))))) &&
+    (sheet.metadata === undefined || record(sheet.metadata)), "video_sheet_invalid");
+  sheets.add(sheet.sheetId);
+  if (layout !== undefined)
+    assert(layout && ["horizontal", "vertical"].includes(layout.direction) &&
+      typeof layout.videoFirst === "boolean" && finite(layout.videoRatio, 0.2, 0.8), "video_layout_invalid");
+  if (requirements !== undefined)
+    assert(Array.isArray(requirements) && requirements.every(r =>
+      r === "all-required-captures" || r === "all-nested-projects") &&
+      new Set(requirements).size === requirements.length, "video_requirement_invalid");
+  const blocks = new Set<string>();
+  for (const b of sheet.blocks) {
+    assert(record(b) && only(b, ["blockId","prototypeId","schemaVersion","preset","metadata"]) && identifier(b.blockId) && !blocks.has(b.blockId) && identifier(b.prototypeId) &&
+      integer(b.schemaVersion, 1) && record(b.preset) &&
+      (b.metadata === undefined || record(b.metadata)) &&
+      (b.metadata?.captureKey === undefined || identifier(b.metadata.captureKey)) &&
+      (b.preset.required === undefined || typeof b.preset.required === "boolean"), "video_block_invalid");
+    blocks.add(b.blockId);
+    const asset = blockAsset(b);
+    if (asset !== undefined) {
+      validateAsset(asset);
+      assert(identifier(asset.id) && identifier(asset.version), "video_sheet_asset_invalid");
+    }
+    if (b.prototypeId === "promeo")
+      assert(b.schemaVersion === 1 && asset && /\.(prv|promeo)$/i.test(asset.name), "video_nested_project_missing");
+    if (b.prototypeId === "image" || b.prototypeId === "audio")
+      assert(asset?.mimeType.startsWith(b.prototypeId + "/"), "video_sheet_media_missing");
+  }
+}
+
 export function validateGraph(graph: VideoGraph): void {
   validateJson(graph);
   assert(
@@ -142,6 +190,14 @@ export function validateGraph(graph: VideoGraph): void {
     assert(!parents.has(edge.prerequisiteId), "video_multiple_parents");
     parents.set(edge.prerequisiteId, edge.dependentId);
   }
+  if (p.captureDefaults !== undefined) {
+    const defaults = p.captureDefaults;
+    assert(record(defaults) && captureModes.includes(defaults.capture) &&
+      revealModes.includes(defaults.reveal) && submissionModes.includes(defaults.resubmission),
+      "video_capture_policy_invalid");
+  }
+  const questions = new Set<string>();
+  const sheetIds = new Set<string>();
   for (const issue of graph.issues) {
     assert(
       typeof issue.id === "string" &&
@@ -163,9 +219,45 @@ export function validateGraph(graph: VideoGraph): void {
     if (issue.kind === VIDEO_KINDS.scene) {
       assert(parent.kind === "root", "video_scene_parent_invalid");
       const s = data as SceneData;
+      validateSceneSheet(s, sheetIds);
+      for (const block of s.sheet?.blocks ?? []) {
+        const field = captureField(block);
+        if (!p.captureDefaults || !supportsCapture(block)) {
+          assert(field === undefined, "video_capture_not_enabled");
+          continue;
+        }
+        assert(field && identifier(field.questionId) && !questions.has(field.questionId), "video_question_id_invalid");
+        questions.add(field.questionId);
+        const {optionsById, optionOrder, answerKey, overrides, referenceAnswer} = field;
+        assert(record(overrides) && Object.entries(overrides).every(([key,mode]) => {
+          const modes: Record<string,readonly string[]> = {
+            capture: captureModes, reveal: revealModes, resubmission: submissionModes
+          };
+          return Object.hasOwn(modes,key) && (mode === "Inherit" || modes[key].includes(mode));
+        }), "video_capture_override_invalid");
+        const choice = choiceKinds.has(block.prototypeId);
+        assert(record(optionsById) && Array.isArray(optionOrder) &&
+          optionOrder.length === Object.keys(optionsById).length &&
+          new Set(optionOrder).size === optionOrder.length &&
+          optionOrder.length <= 1000 && (choice ? optionOrder.length >= 2 : !optionOrder.length) &&
+          (block.prototypeId !== "survey_yes_no" || optionOrder.length === 2) &&
+          optionOrder.every(k => identifier(k) && Object.hasOwn(optionsById,k) &&
+            (typeof optionsById[k] === "string" || (record(optionsById[k]) &&
+              Object.values(optionsById[k] as object).every(v => typeof v === "string")))),
+          "video_capture_options_invalid");
+        if (answerKey !== undefined) {
+          const correct = answerKey?.correctOptionIds;
+          assert(choice && Array.isArray(correct) && correct.length > 0 &&
+            (block.prototypeId.endsWith("multi_choice") || correct.length === 1) &&
+            new Set(correct).size === correct.length && correct.every(k => optionOrder.includes(k)),
+            "video_capture_answer_invalid");
+        }
+        assert(referenceAnswer === undefined || (!choice && typeof referenceAnswer === "string"),
+          "video_reference_answer_invalid");
+      }
       assert(
         typeof s.name === "string" &&
-          integer(s.durationInFrames, 1) &&
+          integer(s.durationInFrames, s.sheet ? 0 : 1) &&
           finite(s.order),
         "video_scene_invalid",
       );
@@ -180,7 +272,7 @@ export function validateGraph(graph: VideoGraph): void {
           "zoom",
           "blur",
         ].includes(s.transition?.type) &&
-          integer(s.transition.durationInFrames, 0, s.durationInFrames - 1),
+          integer(s.transition.durationInFrames, 0, Math.max(0, s.durationInFrames - 1)),
         "video_transition_invalid",
       );
     } else if (issue.kind === VIDEO_KINDS.layer) {
@@ -236,7 +328,9 @@ export function validateGraph(graph: VideoGraph): void {
   }
   for (let index = 0; index < ordered.length; index++) {
     const s = ordered[index]!;
-    if (index < ordered.length - 1)
+    if (!s.hasVideo || ordered[index + 1]?.hasVideo === false)
+      assert(s.data.transition.durationInFrames === 0, "video_sheet_overlap_invalid");
+    else if (index < ordered.length - 1)
       assert(
         s.data.transition.durationInFrames <
           ordered[index + 1]!.data.durationInFrames,
@@ -513,7 +607,7 @@ export function parseDocument(raw: unknown): VideoDocument {
   validateJson(raw);
   const d = raw as VideoDocument;
   assert(
-    d?.schemaVersion === VIDEO_PROTOCOL_VERSION,
+    d?.schemaVersion === 1 || d?.schemaVersion === 2 || d?.schemaVersion === VIDEO_PROTOCOL_VERSION,
     "video_protocol_unsupported",
   );
   assert(
@@ -523,6 +617,17 @@ export function parseDocument(raw: unknown): VideoDocument {
   );
   assert(renderer(d.renderer), "video_renderer_invalid");
   validateGraph(d.graph);
+  assert((d.schemaVersion === 3) === !!projectData(d.graph).captureDefaults, "video_capture_requires_v3");
+  if (d.captureRelease !== undefined) {
+    assert(d.schemaVersion === 3 && identifier(d.captureRelease?.id) && integer(d.captureRelease.version, 1) &&
+      (d.captureRelease.modes===undefined || (Array.isArray(d.captureRelease.modes) &&
+        d.captureRelease.modes.every(mode=>mode==="Anonymous" || mode==="Identified"))) &&
+      (d.captureRelease.teamAccess===undefined || typeof d.captureRelease.teamAccess==="boolean"),
+      "video_release_invalid");
+  }
+  const ordered = scenes(d.graph);
+  if (d.schemaVersion === 1) assert(!ordered.some(s => s.data.sheet), "video_sheet_requires_v2");
+  else assert(ordered.length > 0, "video_scene_required");
   return d;
 }
 export function parseChange(raw: unknown): VideoChange {

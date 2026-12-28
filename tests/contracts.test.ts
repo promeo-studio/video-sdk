@@ -267,7 +267,7 @@ test("unknown renderer versions are explicit and require installed registries", 
   assert.deepEqual(missingRenderers(next, { "unknown@3.2.1": () => null }), []);
 });
 test("prototype properties, nonfinite values, future protocol and unsupported versions reject", () => {
-  assert.throws(() => parseDocument({ ...createDocument(), schemaVersion: 2 }));
+  assert.throws(() => parseDocument({ ...createDocument(), schemaVersion: 3 }));
   assert.throws(() =>
     parseDocument(JSON.parse('{"schemaVersion":1,"__proto__":{"danger":1}}')),
   );

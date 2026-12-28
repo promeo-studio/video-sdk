@@ -1,9 +1,9 @@
-# @prompthon/promeo-contracts
+# @prompthon/video-contracts
 
-Platform-safe TypeScript types and runtime validation for schema 1. Exports graph creation, hierarchy traversal, scene overlap clocks, pinned asset discovery, Airdrie collaboration diffs, draft overlays, SRT-compatible cue types and validated keyframe maps. No React, identity, database, filesystem or network dependency.
+Platform-safe TypeScript types and runtime validation for schemas 1 and 2. [Scene sheets and portable files](../../SCENES.md). Exports graph creation, hierarchy traversal, scene overlap clocks, pinned asset discovery, Airdrie collaboration diffs, draft overlays, SRT-compatible cue types and validated keyframe maps. No React, identity, database, filesystem or network dependency.
 
 ```ts
-import {parseDocument, duration} from '@prompthon/promeo-contracts';
+import {parseDocument, duration} from '@prompthon/video-contracts';
 const document = parseDocument(json);
 console.log(duration(document.graph));
 ```

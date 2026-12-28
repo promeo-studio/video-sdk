@@ -1,6 +1,7 @@
 import {
   clone,
   diffGraph,
+  graphProtocol,
   parseChange,
   parseDocument,
   validateGraph,
@@ -89,6 +90,8 @@ export function applyLocalChange(
   next.graph.edges = [...edges.values()];
   next.graph.revision++;
   validateGraph(next.graph);
+  delete next.captureRelease;
+  next.schemaVersion = graphProtocol(next.graph);
   return parseDocument(next);
 }
 export function replaceAssetRefs(
@@ -110,7 +113,9 @@ export function replaceAssetRefs(
           Object.entries(value).map(([key, v]) => [key, walk(v)]),
         );
   };
-  return parseDocument(walk(document));
+  const draft = walk(document);
+  delete draft.captureRelease;
+  return parseDocument(draft);
 }
 export function localProjectSnapshot(document: VideoDocument): VideoSnapshot {
   return {
@@ -131,6 +136,7 @@ export function restoredDocument(
   historical: VideoDocument,
 ): VideoDocument {
   const next = clone(historical);
+  delete next.captureRelease;
   next.projectId = current.projectId;
   next.teamId = current.teamId;
   next.graph.applicationId = current.graph.applicationId;

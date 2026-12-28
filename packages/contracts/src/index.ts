@@ -5,3 +5,6 @@ export * from "./validation.js";
 export * from "./changes.js";
 export * from "./studio-clip.js";
 export * from "./layer-placement.js";
+export * from "./subtitles.js";
+export * from "./sheet.js";
+export * from "./capture.js";

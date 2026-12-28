@@ -36,12 +36,12 @@ export class VideoArchiveSession {
   }
 
   /** Returns null for a failed, closed or superseded read; inspect state.error. */
-  open = async (source: VideoArchiveSource): Promise<OpenedVideoArchive | null> => {
+  open = async (source: VideoArchiveSource, archiveKey?: CryptoKey): Promise<OpenedVideoArchive | null> => {
     const key = ++this.generation;
     this.update({ ...this.state, status: "loading", source, error: null });
     let playback: PlayableVideoArchive;
     try {
-      const archive = await readVideoArchive(source);
+      const archive = await readVideoArchive(source, archiveKey);
       if (key !== this.generation) return null;
       playback = createArchivePlayback(archive);
     } catch (cause) {

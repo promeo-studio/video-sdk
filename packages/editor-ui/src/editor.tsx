@@ -38,6 +38,7 @@ import {
   resolveInteractionMarkers,
   projectData,
   renderingAssets,
+  subtitleTracks,
   segments,
   scenes,
   nodeData,
@@ -69,6 +70,8 @@ import { effectFilter, type RendererRegistry } from "@prompthon/video-renderer";
 import { RendererInstaller } from "./renderer-installer.js";
 import { ConflictReview } from "./conflicts.js";
 import { Library, panels } from "./library.js";
+import { SceneSheetEditor } from "./scene-sheet-editor.js";
+import { ScenePlayer } from "@prompthon/video-player";
 import { Inspector } from "./inspector.js";
 import { Timeline, type TimelineCommand, type TimelineTool } from "./timeline.js";
 import {
@@ -88,7 +91,8 @@ import {
   remapTeamAssets,
 } from "./archive.js";
 import type { StudioTransport } from "./transport.js";
-import { legacyTransportCapabilities } from "./transport.js";
+import { CaptureResults,CaptureReview,type Review } from "./capture-results.js";
+import { jsonRequest,legacyTransportCapabilities } from "./transport.js";
 import { PromeoBrand } from "./brand.js";
 import { mediaOperations, type EditorExportOptions, type EditorServices, type MediaOperation, type MediaRange, type MediaTask, type MediaTaskInput, type StudioHost } from "@prompthon/video-studio-core";
 import {
@@ -154,13 +158,13 @@ function VideoEditorContent({
   workspaceNavigation,
   workspaceSettings,
 }: VideoEditorProps) {
-  const transport = useMemo(
+  const transport = useMemo<StudioTransport | undefined>(
     () => (host ? new HostTransport(host, initial.projectId) : legacyTransport),
     [host, legacyTransport, initial.projectId],
   );
   const capabilities =
     host?.capabilities ?? legacyTransportCapabilities(legacyTransport);
-  const { t: tr } = useI18n();
+  const { t: tr, locale: editorLocale } = useI18n();
   const studio = useStudio(initial, transport),
     document = studio.document,
     p = projectData(document.graph),
@@ -182,6 +186,8 @@ function VideoEditorContent({
     [history, setHistory] = useState<
       Array<{ revision: number; actorId: string; createdAt: string }>
     >([]),
+    [review,setReview]=useState<Review>(),
+    [publishing,setPublishing]=useState(false),
     [publication, setPublication] = useState<Publication>(
       studio.snapshot.publication,
     ),
@@ -383,7 +389,7 @@ function VideoEditorContent({
   useEffect(() => { if (!sourceMedia && player.current) player.current.seekTo(frame); }, [sourceMedia]);
   const place = (source: VideoDocument, requested: string | undefined, position: number, fresh?: boolean) => {
     const list = scenes(source.graph);
-    const currentScene = list.find(s => s.issue.id === sceneId && position >= s.startFrame && position < s.endFrame)
+    const currentScene = list.find(s => s.issue.id === sceneId && (!s.hasVideo || (position >= s.startFrame && position < s.endFrame)))
       ?? [...list].reverse().find(s => position >= s.startFrame) ?? list[0];
     const target = requested ?? (!fresh ? active?.layer.id ?? targetLayerId : "");
     let layer = source.graph.issues.find(i => i.id === target && i.kind === VIDEO_KINDS.layer);
@@ -795,7 +801,7 @@ function VideoEditorContent({
     try {
       download(
         await projectArchive(document, transport),
-        `${p.name}.prompthon.zip`,
+        `${p.name}.promeo`,
       );
     } catch (e) {
       studio.setError((e as Error).message);
@@ -836,6 +842,10 @@ function VideoEditorContent({
     }
   };
   const exportMp4 = async (options?: EditorExportOptions) => {
+    if (document.schemaVersion >= 2 && !scenes(document.graph).some(s => s.hasVideo)) {
+      studio.setError(editorLocale === "en" ? "This project contains only Sheets. Save it as .promeo." : "纯页面工程请另存为 .promeo。");
+      return;
+    }
     setBusy("准备固定版本导出…");
     try {
       if (host?.exports) {
@@ -922,8 +932,14 @@ function VideoEditorContent({
   const range: [number, number] | undefined = sceneRange.length
     ? [Math.min(...sceneRange.map(c => c.startFrame)), Math.max(...sceneRange.map(c => c.endFrame))] : undefined;
   const downloadCaptions = () => {
-    const cues: Cue[] = all.filter(c => c.data.type === "caption" && c.layerData.visible).flatMap(c =>
-      Object.values(c.data.cues).map(q => ({ ...q, startFrame: q.startFrame + c.startFrame, endFrame: q.endFrame + c.startFrame })));
+    const { imported, original } = subtitleTracks(all);
+    const cues: Cue[] = (imported.length ? imported : original).flatMap(c => {
+      if (c.data.type === "text")
+        return [{ id: c.issue.id, text: c.data.text, startFrame: c.startFrame, endFrame: c.endFrame }];
+      return Object.values(c.data.cues).map(q => ({
+        ...q, startFrame: q.startFrame + c.startFrame, endFrame: q.endFrame + c.startFrame,
+      }));
+    });
     if (!cues.length) { report(new Error("Add captions before exporting SRT.")); return; }
     download(new Blob([serializeSrt(cues, p.fps)], { type: "text/plain" }), `${p.name}.srt`);
   };
@@ -981,7 +997,8 @@ function VideoEditorContent({
           <button
             disabled={!studio.snapshot.capabilities.publish || studio.revoked}
             onClick={() => {
-              setPublication(studio.snapshot.publication);
+              setReview(undefined);
+              setPublication(document.schemaVersion===3?{...studio.snapshot.publication,mode:"snapshot"}:studio.snapshot.publication);
               setDialog("publish");
             }}
           >
@@ -997,7 +1014,7 @@ function VideoEditorContent({
           <summary>{tr("File")}</summary><div>
             <button onClick={navigateHome} disabled={!onHome}>{tr("工程列表")}</button>
             <button onClick={() => void studio.save()}>{tr("Save")}</button>
-            <button onClick={() => void archive()}>{tr("Editable ZIP")}</button>
+            <button onClick={() => void archive()}>{tr("Promeo project (.promeo)")}</button>
             <button onClick={downloadCaptions}>{tr("Export captions (SRT)")}</button>
           </div>
         </details>
@@ -1148,6 +1165,9 @@ function VideoEditorContent({
             >
               <Plus size={14} /> {tr("场景")}{" "}
             </button>
+            {sceneId && <button onClick={() => { player.current?.pause(); setDialog("sheet"); }}>
+              {editorLocale === "en" ? "Sheet" : "页面"}
+            </button>}
             {advanced && <select aria-label={tr("Preview quality")} value={view.quality}
               onChange={e => setView(current => ({ ...current, quality: e.target.value as typeof view.quality }))}>
               <option value="full">{tr("Full quality")}</option><option value="half">{tr("Half quality")}</option>
@@ -1398,12 +1418,14 @@ function VideoEditorContent({
       )}
       {dialog && (
         <div className="vs-modal-backdrop">
-          <div role="dialog" aria-modal="true" className={`vs-modal ${["source","media-task","export-setup","settings"].includes(dialog) ? "wide" : ""}`}>
+          <div role="dialog" aria-modal="true" className={`vs-modal ${["source","media-task","export-setup","settings","sheet","scene-preview"].includes(dialog) ? "wide" : ""}`}>
             <div className="vs-panel-title">
               {tr(
                 (
                   {
                     source: "工程源码",
+                    sheet: editorLocale === "en" ? "Scene Sheet" : "场景页面",
+                    "scene-preview": editorLocale === "en" ? "Preview project" : "预览工程",
                     project: "工程文件",
                     publish: "发布与播放",
                     history: "修订历史",
@@ -1421,6 +1443,9 @@ function VideoEditorContent({
               </button>
             </div>
             <div className="vs-modal-body">
+              {dialog === "sheet" && sceneId && <SceneSheetEditor document={document} sceneId={sceneId}
+                onEdit={edit} store={file => importAsset(file, transport)} preview={() => setDialog("scene-preview")}/>}
+              {dialog === "scene-preview" && <ScenePlayer document={document} registry={registry} resolveAsset={resolver}/>}
               {dialog === "settings" && <WorkbenchSettings settings={view} onChange={setView}
                 services={editorServices} initial={settingsPage} workspace={workspaceSettings} />}
               {dialog === "export-setup" && advanced && <ExportOptions
@@ -1432,7 +1457,7 @@ function VideoEditorContent({
                 onExport={options => void exportMp4(options)} onArchive={() => void archive()}
                 onHistory={job ? () => setDialog("export") : undefined} />}
               {dialog === "export-setup" && !advanced && <div className="vs-row">
-                <button onClick={() => void archive()}>{tr("Editable ZIP")}</button>
+                <button onClick={() => void archive()}>{tr("Promeo project (.promeo)")}</button>
                 <button onClick={() => void exportMp4()}>{tr("导出 MP4")}</button>
               </div>}
               {dialog === "media-task" && mediaRequest && editorServices && <MediaResolveContext.Provider value={{ resolve: resolveMedia }}>
@@ -1538,7 +1563,7 @@ function VideoEditorContent({
                   <input
                     ref={projectInput}
                     type="file"
-                    accept=".zip,.json"
+                    accept=".prv,.promeo,.zip,.json"
                     hidden
                     onChange={(e) => {
                       const f = e.target.files?.[0];
@@ -1584,6 +1609,7 @@ function VideoEditorContent({
                   <label className="vs-field">
                     <span>{tr("播放可见性")}</span>
                     <select
+                      disabled={publishing}
                       value={publication.visibility}
                       onChange={(e) =>
                         setPublication({
@@ -1599,6 +1625,7 @@ function VideoEditorContent({
                   <label className="vs-field">
                     <span>{tr("更新方式")}</span>
                     <select
+                      disabled={document.schemaVersion===3}
                       value={publication.mode}
                       onChange={(e) =>
                         setPublication({
@@ -1619,9 +1646,13 @@ function VideoEditorContent({
                       ? tr("任何拥有链接的人都可播放。")
                       : tr("仅当前 Team 成员可播放。")}
                   </p>
+                  {review && <><CaptureReview review={review} update={setReview} zh={editorLocale!=="en"}/>
+                    <button type="button" disabled={publishing} onClick={()=>setReview(undefined)}>{editorLocale==="en"?"Reset review":"重新核对"}</button></>}
                   <button
                     className="vs-primary"
+                    disabled={publishing}
                     onClick={async () => {
+                      setPublishing(true);
                       try {
                         assertPublishableInteractionMarkers(studio.latest().graph);
                         if (!(await studio.save())) return;
@@ -1639,24 +1670,40 @@ function VideoEditorContent({
                           );
                           return;
                         }
+                        if(current.document.schemaVersion===3 && transport!.capturePath &&
+                            (!review || review.revision!==current.cursor || review.version!==current.publication.version)){
+                          const result=await jsonRequest<Pick<Review,"id"|"changes"|"fingerprint">>(
+                            transport!.capturePath+"/capture-preview",{expectedVersion:current.publication.version,expectedGraphRevision:current.cursor});
+                          setReview({...result,version:current.publication.version,revision:current.cursor,
+                            requestId:crypto.randomUUID(),decisions:{}});
+                          return;
+                        }
+                        if(review && review.changes.some(c=>c.decision==="review" &&
+                          !review.decisions[JSON.stringify([...c.item.instancePath,c.item.questionId])])){
+                          throw new Error(editorLocale==="en"?"Confirm the flagged questions before publishing.":"请先确认有争议的题目。");
+                        }
                         const result = await transport!.publish(
                           {
                             ...publication,
                             version: current.publication.version,
                           },
                           current.cursor,
+                          review?{id:review.id,fingerprint:review.fingerprint,decisions:review.decisions}:undefined,
+                          review?.requestId,
                         );
                         await studio.replace(result);
                         setPublication(result.publication);
                         setDialog("");
                       } catch (e) {
                         studio.setError((e as Error).message);
-                      }
+                      } finally {setPublishing(false)}
                     }}
                   >
-                    {" "}
-                    {tr("发布当前提交 / 应用设置")}{" "}
+                    {publishing?"…":document.schemaVersion===3 && transport?.capturePath && !review ?
+                      (editorLocale==="en"?"Review questions":"核对题目与版本"):tr("发布当前提交 / 应用设置")}
                   </button>
+                  {transport?.capturePath && studio.snapshot.publication.publishedAt &&
+                    <CaptureResults path={transport.capturePath} zh={editorLocale!=="en"}/>}
                   {studio.snapshot.publication.publishedAt && (
                     <a
                       className="vs-list-item"

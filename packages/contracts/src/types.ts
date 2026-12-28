@@ -1,4 +1,6 @@
-export const VIDEO_PROTOCOL_VERSION = 1 as const;
+import type { CompletionRequirement, PanelLayout, SceneSheet } from "./sheet.js";
+import type { CapturePolicy } from "./capture.js";
+export const VIDEO_PROTOCOL_VERSION = 3 as const;
 export const VIDEO_RENDERER_VERSION = "0.1.0";
 export const REMOTION_VERSION = "4.0.532";
 export const VIDEO_KINDS = {
@@ -73,6 +75,7 @@ export interface ResolvedInteractionMarker extends InteractionMarker {
   frame: number;
 }
 export interface ProjectData {
+  captureDefaults?: CapturePolicy;
   name: string;
   width: number;
   height: number;
@@ -81,8 +84,14 @@ export interface ProjectData {
   background: string;
   description: string;
   interactionMarkers?: Record<string, InteractionMarker>;
+  /** Saved Player version and edit anchors. Playback does not stop at these frames. */
+  playerEdits?: { version: number; markers: Array<{ id: string; frame: number }> };
 }
 export interface SceneData {
+  /** Hydrated Kandas Sheet, stored on its owning Scene Issue. */
+  sheet?: SceneSheet;
+  layout?: PanelLayout;
+  completionRequirements?: CompletionRequirement[];
   body: string;
   name: string;
   order: number;
@@ -232,7 +241,8 @@ export interface VideoGraph {
   edges: VideoEdge[];
 }
 export interface VideoDocument {
-  schemaVersion: 1;
+  schemaVersion: 1 | 2 | 3;
+  captureRelease?: { id: string; version: number; modes?: ("Anonymous" | "Identified")[]; teamAccess?: boolean };
   projectId: string;
   teamId: string | null;
   graph: VideoGraph;
@@ -296,6 +306,7 @@ export interface AssetAccess {
 }
 export type AssetResolver = (asset: AssetRef) => string;
 export interface ScenePlacement {
+  hasVideo: boolean;
   issue: VideoIssue;
   data: SceneData;
   startFrame: number;

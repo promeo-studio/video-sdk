@@ -10,6 +10,16 @@
     "LICENSE"
   ],
   "exports": {
+    "./webmcp": {
+      "types": "./dist/webmcp.d.ts",
+      "import": "./dist/webmcp.js",
+      "default": "./dist/webmcp.js"
+    },
+    "./formats": {
+      "types": "./dist/formats.d.ts",
+      "import": "./dist/formats.js",
+      "default": "./dist/formats.js"
+    },
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js",
@@ -22,7 +32,7 @@
     }
   },
   "scripts": {
-    "build": "tsc -p tsconfig.json",
+    "build": "tsc -p tsconfig.json && node media-notices.mjs",
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "peerDependencies": {
@@ -30,8 +40,15 @@
     "react-dom": "^19.0.0"
   },
   "dependencies": {
+    "@file-viewer/ppt": "1.0.2",
+    "@prompthon/promeo-encoder": "workspace:^",
     "@prompthon/video-contracts": "workspace:^",
-    "@prompthon/video-renderer": "workspace:^"
+    "@prompthon/video-renderer": "workspace:^",
+    "chart.js": "4.5.1",
+    "fflate": "0.8.2",
+    "jszip": "3.10.1",
+    "pptxviewjs": "1.2.0",
+    "remotion": "4.0.532"
   },
   "repository": {
     "type": "git",

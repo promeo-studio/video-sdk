@@ -6,6 +6,7 @@
   "engines": {"node": ">=24"},
   "scripts": {
     "build:packages": "pnpm -r --filter './packages/*' build",
+    "build:mac": "pnpm build:packages && pnpm --filter promeo-player-desktop package:mac",
     "build": "pnpm build:packages && pnpm -r --filter './examples/*' build",
     "typecheck": "pnpm build:packages && pnpm -r typecheck",
     "test": "pnpm build:packages && node --import tsx --test tests/*.test.ts",
@@ -16,6 +17,7 @@
     "@types/node": "^22.0.0",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
+    "@xmldom/xmldom": "0.9.12",
     "fflate": "0.8.2",
     "tsx": "4.19.4",
     "typescript": "5.9.3"

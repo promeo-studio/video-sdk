@@ -93,7 +93,7 @@ export const workbenchChinese: Record<string, string> = {
   "appearance": "外观", "shortcuts": "快捷键", "models": "本地模型", "workspace": "工作区", "Theme": "主题",
   "System": "跟随系统", "Dark": "深色", "Swap side panels": "交换两侧面板", "Reset layout": "重置布局",
   "Press keys…": "按下快捷键…", "Shortcut already used.": "这个快捷键已被使用。", "Reset shortcuts": "重置快捷键",
-  "Export": "导出", "Export captions (SRT)": "导出字幕（SRT）", "Editable ZIP": "可编辑 ZIP",
+  "Export": "导出", "Export captions (SRT)": "导出字幕（SRT）", "Promeo project (.promeo)": "Promeo 工程（.promeo）",
   "Export current frame": "导出当前帧", "Export the current frame": "导出当前帧", "Export range": "导出选区",
   "Start frame": "起始帧", "End frame (exclusive)": "结束帧（不含）", "Format": "格式", "File name": "文件名称",
   "Resolution": "分辨率", "Quality": "质量", "Draft": "草稿", "Standard": "标准", "High": "高",

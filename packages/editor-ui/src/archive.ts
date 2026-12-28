@@ -1,4 +1,4 @@
-import { zipSync, unzipSync, strToU8, strFromU8 } from "fflate";
+import { encodeVideoArchive, readVideoArchive, VIDEO_ARCHIVE_LIMIT } from "@prompthon/promeo-encoder";
 import {
   parseDocument,
   referencedAssets,
@@ -18,14 +18,10 @@ export function download(blob: Blob, name: string) {
 export async function projectArchive(
   document: VideoDocument,
   transport?: StudioTransport,
+  archiveKey?: CryptoKey,
 ) {
-  const files: Record<string, Uint8Array> = {
-    "document.json": strToU8(JSON.stringify(document, null, 2)),
-    "README.txt": strToU8(
-      "Prompthon Video Studio project package. Assets are immutable and SHA-256 pinned. Source is data until an installed renderer is explicitly registered.\n",
-    ),
-  };
-  for (const asset of referencedAssets(document.graph)) {
+  const {captureRelease, ...draft} = document;
+  return encodeVideoArchive(draft, async asset => {
     const blob = transport
       ? await fetch((await transport.assetAccess(asset)).url).then((r) => {
           if (!r.ok) throw new Error(`素材不可用：${asset.name}`);
@@ -33,54 +29,25 @@ export async function projectArchive(
         })
       : await stored<Blob>(`asset:${asset.id}@${asset.version}`);
     if (!blob) throw new Error(`素材缺失：${asset.name}`);
-    const bytes = new Uint8Array(await blob.arrayBuffer());
-    const hash = Array.from(
-      new Uint8Array(await crypto.subtle.digest("SHA-256", bytes)),
-      (b) => b.toString(16).padStart(2, "0"),
-    ).join("");
-    if (hash !== asset.sha256 || bytes.length !== asset.size)
-      throw new Error(`素材校验失败：${asset.name}`);
-    files[`assets/${asset.id}/${asset.version}`] = bytes;
-  }
-  return new Blob([new Uint8Array(zipSync(files, { level: 0 }))], {
-    type: "application/zip",
-  });
+    return new Uint8Array(await blob.arrayBuffer());
+  }, archiveKey);
 }
-export async function importArchive(file: File, assetScope?: string) {
-  if (file.size > 600 * 1024 * 1024) throw new Error("工程包超过 600 MiB");
-  if (file.name.endsWith(".json"))
-    return parseDocument(JSON.parse(await file.text()));
-  let expanded = 0;
-  const entries = unzipSync(new Uint8Array(await file.arrayBuffer()), {
-    filter: (entry) => {
-      expanded += entry.originalSize;
-      if (
-        expanded > 650 * 1024 * 1024 ||
-        entry.originalSize > 550 * 1024 * 1024
-      )
-        throw new Error("工程包解压后超过限制");
-      return !entry.name.includes("..") && !entry.name.startsWith("/");
-    },
-  });
-  if (!entries["document.json"]) throw new Error("工程包缺少 document.json");
-  const d = parseDocument(JSON.parse(strFromU8(entries["document.json"])));
-  for (const a of referencedAssets(d.graph)) {
-    const bytes = entries[`assets/${a.id}/${a.version}`];
-    if (!bytes) throw new Error(`工程包缺少 ${a.name}`);
-    const hash = Array.from(
-      new Uint8Array(
-        await crypto.subtle.digest("SHA-256", new Uint8Array(bytes)),
-      ),
-      (b) => b.toString(16).padStart(2, "0"),
-    ).join("");
-    if (hash !== a.sha256 || bytes.length !== a.size)
-      throw new Error(`素材校验失败：${a.name}`);
+export async function importArchive(file: File, assetScope?: string, archiveKey?: CryptoKey) {
+  if (file.size > VIDEO_ARCHIVE_LIMIT) throw new Error("工程包超过 600 MiB");
+  if (/\.json$/i.test(file.name)) {
+    const document = parseDocument(JSON.parse(await file.text()));
+    delete document.captureRelease;
+    return document;
+  }
+  const { document, assets } = await readVideoArchive(file, archiveKey);
+  for (const { asset: a, bytes } of assets.values()) {
     await persist(
       `${assetScope ? `staged:${assetScope}:` : ""}asset:${a.id}@${a.version}`,
       new Blob([new Uint8Array(bytes)], { type: a.mimeType }),
     );
   }
-  return d;
+  delete document.captureRelease;
+  return document;
 }
 export async function remapTeamAssets(
   doc: VideoDocument,

@@ -1,3 +1,4 @@
+import { blockAsset } from "./sheet.js";
 import {
   VIDEO_KINDS,
   type AssetRef,
@@ -57,19 +58,26 @@ export function children(graph: VideoGraph, parent: string, kind?: string) {
     );
 }
 export function scenes(graph: VideoGraph): ScenePlacement[] {
+  // Empty editor layers do not create a second panel or consume media time.
+  const parents = new Map(graph.edges.map(e => [e.prerequisiteId, e.dependentId]));
+  const withClips = new Set(graph.issues.filter(i => i.kind === VIDEO_KINDS.segment)
+    .map(i => parents.get(parents.get(i.id)!)));
   let frame = 0;
   return children(graph, graph.rootIssueId, VIDEO_KINDS.scene).map(
     (issue, index, all) => {
       const data = nodeData<SceneData>(issue),
-        startFrame = frame;
+        startFrame = frame,
+        hasVideo = !data.sheet || withClips.has(issue.id),
+        length = hasVideo ? data.durationInFrames : 0;
       frame +=
-        data.durationInFrames -
+        length -
         (index < all.length - 1 ? data.transition.durationInFrames : 0);
       return {
         issue,
         data,
         startFrame,
-        endFrame: startFrame + data.durationInFrames,
+        endFrame: startFrame + length,
+        hasVideo,
       };
     },
   );
@@ -113,6 +121,14 @@ export function segments(graph: VideoGraph): SegmentPlacement[] {
 }
 function collectAssets(graph: VideoGraph, includeSource: boolean): AssetRef[] {
   const found = new Map<string, AssetRef>();
+  const include = (asset: AssetRef) => {
+    const key = `${asset.id}@${asset.version}`;
+    const previous = found.get(key);
+    if (previous && (previous.sha256 !== asset.sha256 || previous.size !== asset.size ||
+        previous.mimeType !== asset.mimeType || previous.id !== asset.id))
+      throw new Error("video_asset_reference_conflict");
+    found.set(key, asset);
+  };
   for (const segment of graph.issues.filter(
     (i) => i.kind === VIDEO_KINDS.segment,
   )) {
@@ -123,7 +139,13 @@ function collectAssets(graph: VideoGraph, includeSource: boolean): AssetRef[] {
       ...(includeSource ? Object.values(d.sourceFiles ?? {}) : []),
       ...Object.values(d.rendererAssets ?? {}),
     ])
-      if (a) found.set(`${a.id}@${a.version}`, a);
+      if (a) include(a);
+  }
+  for (const {data} of scenes(graph)) {
+    for (const block of data.sheet?.blocks ?? []) {
+      const asset = blockAsset(block);
+      if (asset) include(asset);
+    }
   }
   return [...found.values()];
 }
@@ -323,6 +345,8 @@ export function addNode(
 ) {
   const next = clone(document),
     issue = createIssue(kind, data);
+  if (next.schemaVersion === 1 && "sheet" in data && data.sheet) next.schemaVersion = 2;
+  delete next.captureRelease;
   next.graph.issues.push(issue);
   next.graph.edges.push({ prerequisiteId: issue.id, dependentId: parent });
   return { document: next, issue };
@@ -333,6 +357,8 @@ export function updateNode(
   patch: Record<string, unknown>,
 ) {
   const next = clone(document);
+  if (next.schemaVersion === 1 && patch.sheet) next.schemaVersion = 2;
+  delete next.captureRelease;
   next.graph.issues = next.graph.issues.map((i) =>
     i.id === issueId ? setNodeData(i, { ...nodeData(i), ...patch }) : i,
   );

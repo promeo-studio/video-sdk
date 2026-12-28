@@ -183,7 +183,7 @@ export function ExportOptions({ name, width, height, fps, total, frame, range, a
     <p className="vs-export-summary">{width} × {height} · {fps} fps · {(total / fps).toFixed(2)}s</p>
     <div className="vs-two">
       <label className="vs-field">{t("Format")}<select value={format} onChange={e => setFormat(e.target.value as typeof format)}>
-        <option value="mp4">H.264 MP4</option><option value="zip">{t("Editable ZIP")}</option><option value="wav">WAV</option><option value="png">PNG</option>
+        <option value="mp4">H.264 MP4</option><option value="zip">{t("Promeo project (.promeo)")}</option><option value="wav">WAV</option><option value="png">PNG</option>
       </select></label>
       {format !== "zip" && <label className="vs-field">{t("File name")}<input required value={filename} maxLength={120} onChange={e => setFilename(e.target.value)} /></label>}
     </div>

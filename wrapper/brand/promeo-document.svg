@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="1024" height="1024" role="img" aria-label="Promeo Project">
+  <defs>
+    <linearGradient id="paper" x1="0" x2=".2" y1="0" y2="1">
+      <stop stop-color="#fff"/>
+      <stop offset=".55" stop-color="#f9fcfb"/>
+      <stop offset="1" stop-color="#e4f0ed"/>
+    </linearGradient>
+    <linearGradient id="edge" x1="0" x2=".15" y1="0" y2="1">
+      <stop stop-color="#a9b8b4"/>
+      <stop offset="1" stop-color="#78958e"/>
+    </linearGradient>
+    <linearGradient id="fold" x1=".25" x2=".8" y1=".88" y2=".25">
+      <stop stop-color="#d8ebe5"/>
+      <stop offset=".63" stop-color="#f7fffc"/>
+      <stop offset="1" stop-color="#b6d1c9"/>
+    </linearGradient>
+    <linearGradient id="shadow" x1="0" x2=".16" y1="0" y2="1">
+      <stop stop-color="#5b766d" stop-opacity="0"/>
+      <stop offset=".8" stop-color="#61847b" stop-opacity=".42"/>
+      <stop offset="1" stop-color="#5b766d" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="jade" x1=".16" y1="0" x2=".7" y2="1">
+      <stop stop-color="#21c58d"/>
+      <stop offset=".63" stop-color="#008361"/>
+      <stop offset="1" stop-color="#075243"/>
+    </linearGradient>
+    <path id="sheet" d="M55 10H148 Q155 10 161 16 L214 69 Q220 75 220 82 V224 Q220 244 200 244 H56 Q36 244 36 224 V30 Q36 10 55 10Z"/>
+  </defs>
+  <use href="#sheet" y="4" fill="#091e18" opacity=".09" stroke="#091e18" stroke-width="4"/>
+  <use href="#sheet" y="2" fill="#091e18" opacity=".15" stroke="#091e18" stroke-width="2"/>
+  <use href="#sheet" fill="url(#paper)" stroke="url(#edge)" stroke-width="1.5"/>
+  <path d="M148 11 C165 12 143 77 172 84 L219 87 V80 Q219 75 214 70 L160 16 Q155 11 148 11Z" fill="url(#shadow)"/>
+  <path d="M148 10 Q155 10 161 16 L214 69 Q220 75 220 82 C219 73 213 74 205 74 H175 Q156 74 156 55 V25 C156 17 157 11 148 10Z" fill="url(#fold)" stroke="#9fbab2" stroke-width="1.15" stroke-linejoin="round"/>
+  <g transform="translate(70 72) scale(1.16)" fill="url(#jade)" fill-rule="evenodd">
+    <path d="M5.5 14.45C19.85 18.65 28.5 24.6 28.5 37.1L28.5 43.8543C24.55 53.2443 11.852 51.2803 10.6 69.1883C16.248 58.8663 23.55 62.5123 28.5 54.2223L28.5 72C19.9 74.15 11.5 78.55 5.5 84.25Z"/>
+    <path d="M36 72L36 16.55C36 6.7 40.95 3.3175 49.5 8.02L87.6 28.975C98.8 35.135 98.8 40.1477 87.6 47.34C74.3 55.8808 53.85 51.85 44.6 74.5C57.4 59.2 80.5 67.4 94.4 52C94.4 65.3 85 70.16 71 75.76C56.23 81.668 46.5 87.2 36 96Z"/>
+  </g>
+  <rect x="66" y="206" width="124" height="5" rx="2.5" fill="#b5cec6"/>
+  <rect x="66" y="206" width="49" height="5" rx="2.5" fill="#049b70"/>
+  <circle cx="115" cy="208.5" r="6" fill="#06835f"/>
+</svg>

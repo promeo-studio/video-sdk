@@ -1,3 +1,15 @@
+import { communityAuth } from "./dev-community.js";
 import { defineConfig } from "vite";
+import { readFileSync } from "node:fs";
 
-export default defineConfig({ build: { target: "es2022" } });
+export default defineConfig({
+  build: { target: "es2022" },
+  plugins: [communityAuth(), {
+    name: "promeo-media-notices", apply: "build",
+    generateBundle() {
+      const fileName = "MediaNotices.txt";
+      this.emitFile({ type: "asset", fileName, source: readFileSync("../../packages/player/dist/" + fileName) });
+    },
+  }],
+  optimizeDeps: { include: ["@prompthon/video-player > pptxviewjs", "@prompthon/video-player > @file-viewer/ppt"] },
+});

@@ -401,8 +401,8 @@ export function Library({
                   <span>{String(index + 1).padStart(2, "0")}</span>
                   <b>{s.data.name}</b>
                   <small>
-                    {(s.data.durationInFrames / p.fps).toFixed(1)}
-                    {tr("s ·")}{" "}
+                    {s.data.sheet && "Sheet · "}
+                    {s.hasVideo && (s.data.durationInFrames / p.fps).toFixed(1) + tr("s ·")}{" "}
                     {
                       children(document.graph, s.issue.id, VIDEO_KINDS.layer)
                         .length

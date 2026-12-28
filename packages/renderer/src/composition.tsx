@@ -19,6 +19,8 @@ import {
   scenes,
   projectData,
   validateLottie,
+  isSubtitleTrack,
+  subtitleTracks,
   isStudioRenderer,
   studioClip,
   type AssetResolver,
@@ -35,9 +37,12 @@ import {
 import { animatedStudio, effectFilter, GradeFilter, RichText, StudioBackdrop, StudioShape, studioVisuals } from "./studio-visuals.js";
 
 export interface VideoCompositionProps {
+  /** Restrict playback to one Scene while keeping global layers on the project clock. */
+  activeSceneId?: string;
   document: VideoDocument;
   resolveAsset: AssetResolver;
   registry?: RendererRegistry;
+  subtitleMode?: "auto" | "original" | "off";
 }
 function Font({
   asset,
@@ -120,7 +125,12 @@ function Captions({ d, frame }: { d: SegmentData; frame: number }) {
     (c) => frame >= c.startFrame && frame < c.endFrame,
   );
   if (!cue) return null;
-  if (d.captionStyle === "plain") return cue.text;
+  if (d.captionStyle === "plain") {
+    if (isSubtitleTrack(d)) return <span style={{
+      background: "#081017e0", padding: "0.15em 0.46em", borderRadius: "0.2em", overflowWrap: "anywhere",
+    }}>{cue.text}</span>;
+    return cue.text;
+  }
   const tokens = cue.text.match(
     /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]|[^\s\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]+|\s+/gu,
   ) ?? [cue.text];
@@ -242,6 +252,8 @@ function Standard({ data: d, frame, fps, resolveAsset }: SegmentRendererProps) {
   const style: React.CSSProperties = {
       width: "100%",
       height: "100%",
+      // Keep short image/video layers on their own box, independent of text baselines.
+      display: "block",
       objectFit: d.fit,
     },
     profile = studioClip(d),
@@ -439,16 +451,26 @@ function Segment({
   );
 }
 export function VideoComposition({
+  activeSceneId,
   document,
   resolveAsset,
   registry = {},
+  subtitleMode = "auto",
 }: VideoCompositionProps) {
   const gradeScope = useId();
   const frame = useCurrentFrame(),
     settings = projectData(document.graph),
-    all = useMemo(() => segments(document.graph), [document.graph]),
+    clips = useMemo(() => segments(document.graph).filter(s =>
+      !activeSceneId || !s.scene || activeSceneId === s.scene.issue.id), [document.graph, activeSceneId]),
     ordered = useMemo(() => scenes(document.graph), [document.graph]),
     missing = missingRenderers(document, registry);
+  const { all, subtitles } = useMemo(() => {
+    const { imported, original } = subtitleTracks(clips);
+    const subtitles = subtitleMode === "auto" ? imported : [];
+    const hidden = new Set(imported);
+    if (subtitleMode === "off" || subtitles.length) original.forEach(s => hidden.add(s));
+    return { all: clips.filter(s => !hidden.has(s)), subtitles };
+  }, [clips, subtitleMode]);
   if (missing.length)
     throw new Error(`Missing renderers: ${missing.join(", ")}`);
   let camera = "",
@@ -568,8 +590,9 @@ export function VideoComposition({
         style={{ transform: camera, transformOrigin: cameraOrigin }}
       >
         {ordered.map((s, index) => {
+          if (!s.hasVideo || (activeSceneId && activeSceneId !== s.issue.id)) return null;
           const incoming =
-            index > 0 ? ordered[index - 1]!.data.transition : null;
+            !activeSceneId && index > 0 ? ordered[index - 1]!.data.transition : null;
           const progress = incoming?.durationInFrames
             ? (frame - s.startFrame) / incoming.durationInFrames
             : 1;
@@ -592,6 +615,11 @@ export function VideoComposition({
         })}
         {render(null)}
       </AbsoluteFill>
+      {subtitles.map(s => (
+        <Sequence key={s.issue.id} from={s.startFrame} durationInFrames={s.data.durationInFrames}>
+          <Segment data={s.data} resolveAsset={resolveAsset} registry={registry} muted={false} />
+        </Sequence>
+      ))}
     </AbsoluteFill>
   );
 }

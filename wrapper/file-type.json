@@ -1,0 +1,35 @@
+{
+  "name": "Promeo Project",
+  "extension": ".promeo",
+  "mimeType": "application/vnd.promeo+zip",
+  "macOS": {
+    "typeIdentifier": "app.promeo.project",
+    "conformsTo": [
+      "public.zip-archive"
+    ],
+    "icon": "brand/PromeoDocument.icns",
+    "applicationIcon": "brand/Promeo.icns"
+  },
+  "windows": {
+    "progId": "Promeo.Project.1",
+    "icon": "brand/PromeoDocument.ico",
+    "applicationIcon": "brand/Promeo.ico"
+  },
+  "format": {
+    "name": "promeo",
+    "version": 1,
+    "encodingVersion": 1,
+    "container": "zip",
+    "profile": "portable",
+    "documentSchemaVersion": 1,
+    "encryptionVersions": [
+      0,
+      1
+    ]
+  },
+  "extensions": [
+    ".prv",
+    ".promeo"
+  ],
+  "shortExtension": ".prv"
+}

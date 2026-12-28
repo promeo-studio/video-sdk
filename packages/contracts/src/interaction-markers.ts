@@ -14,7 +14,7 @@ export function resolveInteractionMarkers(graph: VideoGraph, placements?: SceneP
     const owners = new Map((placements ?? scenes(graph)).map((scene) => [scene.issue.id, scene]));
     for (const marker of markers) {
       const owner = owners.get(marker.sceneId);
-      if (owner && marker.localFrame >= 0 && marker.localFrame < owner.data.durationInFrames) {
+      if (owner?.hasVideo && marker.localFrame >= 0 && marker.localFrame < owner.data.durationInFrames) {
         stops.push({ ...marker, frame: owner.startFrame + marker.localFrame });
       } else {
         stranded.push(marker);

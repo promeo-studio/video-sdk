@@ -1,38 +1,5 @@
 import { id, type Cue } from "@prompthon/video-contracts";
-const time = (value: string) => {
-  const t = value.trim().replace(",", ".").split(":").map(Number);
-  return t.reduce((sum, n) => sum * 60 + n, 0);
-};
-export function parseSrt(srt: string, fps: number): Record<string, Cue> {
-  const cues: Record<string, Cue> = {};
-  for (const block of srt
-    .replace(/^\uFEFF/, "")
-    .replace(/\r/g, "")
-    .trim()
-    .split(/\n\s*\n/)) {
-    const lines = block.split("\n"),
-      index = lines.findIndex((l) => l.includes("-->"));
-    if (index < 0) continue;
-    const [start, end] = lines[index]!.split("-->"),
-      text = lines
-        .slice(index + 1)
-        .join("\n")
-        .replace(/<[^>]*>/g, "");
-    if (!start || !end || !text) continue;
-    const startFrame = Math.max(0, Math.round(time(start) * fps)),
-      endFrame = Math.round(time(end.trim().split(" ")[0]!) * fps);
-    if (
-      !Number.isFinite(startFrame) ||
-      !Number.isFinite(endFrame) ||
-      endFrame <= startFrame
-    )
-      throw new Error("字幕时间无效");
-    const key = id();
-    cues[key] = { id: key, startFrame, endFrame, text };
-  }
-  if (!Object.keys(cues).length) throw new Error("没有找到有效字幕");
-  return cues;
-}
+export { parseSrt } from "@prompthon/video-contracts";
 export function scriptCues(script: string, fps: number, duration: number) {
   const lines = script
       .split(/\n+/)

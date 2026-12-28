@@ -3,7 +3,7 @@ import { useI18n } from "./i18n.js";
 import { I18nProvider, LocaleSwitcher, type LocaleProps } from "./i18n.js";
 
 import React, { useEffect, useState } from "react";
-import { VideoPlayer } from "@prompthon/video-renderer/player";
+import { PresentationPlayer, type SceneOptions } from "@prompthon/video-player";
 import {
   renderingAssets,
   projectData,
@@ -27,9 +27,10 @@ function PlaybackContent({
   projectId,
   base = "",
   draft = false,
-  interactiveStops = false,
+  interactiveStops,
   registry,
-}: {
+  sceneHost, renderBlock, onComplete,
+}: SceneOptions & {
   projectId: string;
   base?: string;
   draft?: boolean;
@@ -110,8 +111,9 @@ function PlaybackContent({
         ) : data ? (
           <>
             <h1>{projectData(data.graph).name}</h1>
-            <VideoPlayer
+            <PresentationPlayer
               document={data}
+              sceneHost={sceneHost} renderBlock={renderBlock} onComplete={onComplete}
               interactiveStops={interactiveStops}
               sectionLabels={{ previous: tr("Previous"), next: tr("Next") }}
               resolveAsset={(a) => urls[`${a.id}@${a.version}`] ?? ""}

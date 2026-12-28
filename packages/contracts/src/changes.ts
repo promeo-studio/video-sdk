@@ -1,3 +1,4 @@
+import { graphProtocol } from "./capture.js";
 import { clone, nodeData, parentId, setNodeData } from "./graph.js";
 import type {
   Json,
@@ -191,5 +192,7 @@ export function overlayDraft(
   }
   const structural = { ...changes, updateIssues: [] };
   next.graph = applyChangeLocally(next.graph, structural);
+  next.schemaVersion = graphProtocol(next.graph);
+  delete next.captureRelease;
   return next;
 }

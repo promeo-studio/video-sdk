@@ -267,7 +267,7 @@ function CommunityWorkspace({
               <input
                 type="file"
                 hidden
-                accept=".zip,.json"
+                accept=".prv,.promeo,.zip,.json"
                 onChange={async (e) => {
                   try {
                     const f = e.target.files?.[0];

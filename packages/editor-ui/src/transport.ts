@@ -24,7 +24,9 @@ export class VideoApiError extends Error {
     super(detail.message);
   }
 }
+export interface CaptureApproval {id:string;fingerprint:string;decisions:Record<string,"merge"|"split">}
 export interface StudioTransport {
+  readonly capturePath?:string;
   capabilities?: StudioCapabilities;
   label?: string;
   identity: string;
@@ -40,7 +42,7 @@ export interface StudioTransport {
     items: Array<{ revision: number; actorId: string; createdAt: string }>;
   }>;
   restore(revision: number, expectedRevision: number): Promise<VideoSnapshot>;
-  publish(publication: Publication, revision: number): Promise<VideoSnapshot>;
+  publish(publication: Publication, revision: number, review?:CaptureApproval, requestId?:string): Promise<VideoSnapshot>;
   assetAccess(asset: AssetRef): Promise<AssetAccess>;
   assets(query?: string): Promise<{
     items: Array<{ asset: AssetRef; category: string; revision: number }>;
@@ -140,9 +142,11 @@ export class CommunityTransport implements StudioTransport {
       expectedRevision,
     });
   }
-  publish(p: Publication, revision: number) {
+  get capturePath(){return this.path}
+  publish(p: Publication, revision: number, review?:CaptureApproval, requestId?:string) {
     return jsonRequest<VideoSnapshot>(`${this.path}/publish`, {
-      requestId: id(),
+      requestId: requestId ?? id(),
+      captureReview: review,
       expectedVersion: p.version,
       expectedGraphRevision: revision,
       visibility: p.visibility,
