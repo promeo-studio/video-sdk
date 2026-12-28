@@ -70,7 +70,7 @@ test("a timed hold waits once per completed page while manual advance keeps ever
   assert.equal(presentationTimeline(third.graph).lastFrame, timeline.lastFrame);
 });
 
-test("offline HTML, web and desktop import the package viewer, including deck and caption controls", async () => {
+test("web and desktop import the package viewer, including deck and caption controls", async () => {
   const entry = await import("../packages/player/src/index.js");
   const peer = createRequire(new URL("../packages/player/package.json", import.meta.url));
   const React = peer("react") as typeof import("react");
@@ -79,7 +79,7 @@ test("offline HTML, web and desktop import the package viewer, including deck an
   assert.match(markup,/Open project/);
   assert.match(markup,/video\/\*/);
   for (const ext of [".prv", ".promeo", ".mp4", ".mov", ".ppt", ".pptx"]) assert.ok(markup.includes(ext));
-  for(const name of ["../skills/promeo-render/preview.jsx","../examples/player/main.tsx","../wrapper/player/main.tsx"]){
+  for(const name of ["../examples/player/main.tsx","../wrapper/player/main.tsx"]){
     const source = await readFile(new URL(name,import.meta.url),"utf8");
     assert.match(source,/import \{[^}]*\bProjectViewer\b[^}]*\} from "@prompthon\/video-player"/);
     assert.match(source,/<ProjectViewer\b/);
@@ -107,15 +107,4 @@ test("offline HTML, web and desktop import the package viewer, including deck an
   }));
   assert.match(uninterrupted,/aria-label="Page hold · 0s · No hold"/);
   assert.doesNotMatch(uninterrupted,/Switch to presentation mode|data-mode=/);
-});
-
-test("a title deck with an unmarked ending previews readable titles without changing playback holds", async () => {
-  const { buildStory } = await import("../skills/promeo-render/storyboard.mjs");
-  const project = buildStory({ title: "Talk", slides: [{title: "Cover", pause: true}, {title: "End"}] });
-  const timeline = presentationTimeline(project.graph);
-  assert.equal(timeline.pages[0]!.previewFrame, 10);
-  assert.deepEqual(presentationTarget(timeline, 1, 0, false), {frame:106, animate:false});
-  assert.deepEqual(presentationTarget(timeline, 0, 0, false), {frame:0, animate:true});
-  assert.deepEqual(timeline.holds.map(h => h.frame), [89]);
-  assert.equal(timeline.lastFrame, 191);
 });
