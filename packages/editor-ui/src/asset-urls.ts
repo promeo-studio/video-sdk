@@ -1,4 +1,4 @@
-import type { AssetRef } from "@prompthon/video-contracts";
+import type { AssetRef } from "@prompthon/promeo-contracts";
 
 /** Bound authorization fan-out and discard work after a newer load or revocation. */
 export async function resolveAssetUrls(

@@ -3,7 +3,7 @@ import {
   captureAddress,
   type CaptureDefinition,
   type Json,
-} from "@prompthon/video-contracts";
+} from "@prompthon/promeo-contracts";
 import { jsonRequest } from "./transport.js";
 
 type Change = {

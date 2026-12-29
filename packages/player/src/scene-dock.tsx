@@ -1,6 +1,6 @@
 "use client";
 import React, { useEffect, useId, useRef, useState } from "react";
-import type { PanelLayout } from "@prompthon/video-contracts";
+import type { PanelLayout } from "@prompthon/promeo-contracts";
 
 const sides = ["left", "right", "top", "bottom"] as const;
 type Side = (typeof sides)[number];

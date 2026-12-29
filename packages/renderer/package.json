@@ -1,6 +1,6 @@
 {
-  "name": "@prompthon/video-renderer",
-  "version": "0.2.2",
+  "name": "@prompthon/promeo-renderer",
+  "version": "0.2.4",
   "type": "module",
   "license": "Apache-2.0",
   "files": [
@@ -40,7 +40,7 @@
   },
   "dependencies": {
     "@prompthon/promeo-encoder": "workspace:^",
-    "@prompthon/video-contracts": "workspace:^",
+    "@prompthon/promeo-contracts": "workspace:^",
     "remotion": "4.0.532",
     "@remotion/player": "4.0.532",
     "@remotion/lottie": "4.0.532"

@@ -1,6 +1,6 @@
 "use client";
 import React, { useEffect, useState } from "react";
-import type { PlayerRef } from "@prompthon/video-renderer/player";
+import type { PlayerRef } from "@prompthon/promeo-renderer/player";
 import { PlayerIcon } from "./player-icons.js";
 
 function timestamp(seconds: number) {

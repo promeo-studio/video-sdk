@@ -5,7 +5,7 @@ import React, {
   useMemo,
   useState,
 } from "react";
-import type { StudioLocale } from "@prompthon/video-studio-core";
+import type { StudioLocale } from "@prompthon/promeo-studio-core";
 import { english, chinese } from "./messages.js";
 export interface LocaleProps {
   locale?: StudioLocale;

@@ -4,7 +4,7 @@ import {
   projectData,
   type VideoDocument,
   type SegmentData,
-} from "@prompthon/video-contracts";
+} from "@prompthon/promeo-contracts";
 import { insertSegment, addLayer } from "./commands.js";
 export const templateList = [
   { id: "chart", name: "增长曲线", category: "Charts", color: "#90d0b3" },

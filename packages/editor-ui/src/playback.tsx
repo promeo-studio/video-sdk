@@ -3,14 +3,14 @@ import { useI18n } from "./i18n.js";
 import { I18nProvider, LocaleSwitcher, type LocaleProps } from "./i18n.js";
 
 import React, { useEffect, useState } from "react";
-import { PresentationPlayer, type SceneOptions } from "@prompthon/video-player";
+import { PresentationPlayer, type SceneOptions } from "@prompthon/promeo-player";
 import {
   renderingAssets,
   projectData,
   type VideoDocument,
   type AssetRef,
-} from "@prompthon/video-contracts";
-import type { RendererRegistry } from "@prompthon/video-renderer";
+} from "@prompthon/promeo-contracts";
+import type { RendererRegistry } from "@prompthon/promeo-renderer";
 import { jsonRequest } from "./transport.js";
 import { resolveAssetUrls } from "./asset-urls.js";
 import { PromeoBrand } from "./brand.js";

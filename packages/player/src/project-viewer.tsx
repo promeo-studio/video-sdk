@@ -1,6 +1,6 @@
 "use client";
 import React, { useCallback, useMemo, useRef, useState } from "react";
-import { projectData } from "@prompthon/video-contracts";
+import { projectData } from "@prompthon/promeo-contracts";
 import { importArchiveKey, VideoArchiveError, type PlayableVideoArchive } from "./archive.js";
 import { fileKind, mediaExtensions } from "./formats.js";
 import { MediaPlayer, type MovieSource } from "./media-player.js";

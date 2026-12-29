@@ -1,6 +1,6 @@
 "use client";
 import React, { forwardRef } from "react";
-import { VideoPlayer as CompositionPlayer, type PlayerRef } from "@prompthon/video-renderer/player";
+import { VideoPlayer as CompositionPlayer, type PlayerRef } from "@prompthon/promeo-renderer/player";
 import type { VideoPlayerProps } from "./archive-player.js";
 import { ScenePlayer, type SceneOptions } from "./scene-player.js";
 

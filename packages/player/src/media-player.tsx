@@ -1,8 +1,8 @@
 "use client";
 import React, {useEffect, useState} from "react";
 import {Video} from "remotion";
-import type {VideoDocument} from "@prompthon/video-contracts";
-import type {RendererRegistry} from "@prompthon/video-renderer";
+import type {VideoDocument} from "@prompthon/promeo-contracts";
+import type {RendererRegistry} from "@prompthon/promeo-renderer";
 import {createArchivePlayback, type PlayableVideoArchive, repackVideoArchive} from "./archive.js";
 import {localMovieRenderer, movieDocument, portableMovie} from "./import-document.js";
 import {SubtitlePlayer} from "./subtitle-player.js";

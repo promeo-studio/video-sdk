@@ -54,7 +54,7 @@ assets/<id>/<version>   每个引用只写一次，原始字节由引用的 SHA-
 
 ```ts
 import { importArchiveKey, readVideoArchive, repackVideoArchive } from "@prompthon/promeo-encoder";
-import { importSubtitles } from "@prompthon/video-contracts";
+import { importSubtitles } from "@prompthon/promeo-contracts";
 
 const key = await importArchiveKey(hostKeyBytes); // 32 random bytes
 const archive = await readVideoArchive(file, key);

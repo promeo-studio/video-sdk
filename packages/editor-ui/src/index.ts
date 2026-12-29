@@ -23,7 +23,7 @@ export type {
   AssetStore,
   ExportService,
   StudioLocale,
-} from "@prompthon/video-studio-core";
+} from "@prompthon/promeo-studio-core";
 export {
   I18nProvider,
   LocaleSwitcher,

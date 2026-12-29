@@ -1,4 +1,4 @@
-import { clone, id, segments, studioClip, updateStudioClip, type AssetRef, type SegmentData, type VideoDocument } from "@prompthon/video-contracts";
+import { clone, id, segments, studioClip, updateStudioClip, type AssetRef, type SegmentData, type VideoDocument } from "@prompthon/promeo-contracts";
 
 interface Clipboard {
   scope: string;

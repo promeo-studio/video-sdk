@@ -1,4 +1,4 @@
-import { nodeData, setNodeData, VIDEO_KINDS, type LayerData, type VideoDocument, type VideoGraph, type VideoIssue } from "@prompthon/video-contracts";
+import { nodeData, setNodeData, VIDEO_KINDS, type LayerData, type VideoDocument, type VideoGraph, type VideoIssue } from "@prompthon/promeo-contracts";
 
 export interface LayerDrop {
   source: string;

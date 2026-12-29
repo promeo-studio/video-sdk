@@ -1,7 +1,7 @@
 "use client";
 import React, { useLayoutEffect, useState } from "react";
-import { projectData, resolveInteractionMarkers, type ScenePlacement } from "@prompthon/video-contracts";
-import { SectionPlayback, type PlayerRef } from "@prompthon/video-renderer/player";
+import { projectData, resolveInteractionMarkers, type ScenePlacement } from "@prompthon/promeo-contracts";
+import { SectionPlayback, type PlayerRef } from "@prompthon/promeo-renderer/player";
 import type { VideoPlayerProps } from "./archive-player.js";
 import type { SceneProgress } from "./scene-progress.js";
 import type { DirectoryState } from "./scene-directory.js";

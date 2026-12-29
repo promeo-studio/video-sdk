@@ -9,7 +9,7 @@ import {
   type CapturePolicy,
   type CaptureField,
   type Json,
-} from "@prompthon/video-contracts";
+} from "@prompthon/promeo-contracts";
 
 const titles = {
   capture: ["归档", "Collection"],

@@ -32,10 +32,10 @@ importers:
 
   examples/editor:
     dependencies:
-      '@prompthon/video-contracts':
+      '@prompthon/promeo-contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
-      '@prompthon/video-editor-ui':
+      '@prompthon/promeo-editor-ui':
         specifier: workspace:*
         version: link:../../packages/editor-ui
       react:
@@ -51,10 +51,10 @@ importers:
 
   examples/player:
     dependencies:
-      '@prompthon/video-contracts':
+      '@prompthon/promeo-contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
-      '@prompthon/video-player':
+      '@prompthon/promeo-player':
         specifier: workspace:*
         version: link:../../packages/player
       fflate:
@@ -75,19 +75,19 @@ importers:
 
   packages/editor-ui:
     dependencies:
+      '@prompthon/promeo-contracts':
+        specifier: workspace:^
+        version: link:../contracts
       '@prompthon/promeo-encoder':
         specifier: workspace:^
         version: link:../encoder
-      '@prompthon/video-contracts':
-        specifier: workspace:^
-        version: link:../contracts
-      '@prompthon/video-player':
+      '@prompthon/promeo-player':
         specifier: workspace:^
         version: link:../player
-      '@prompthon/video-renderer':
+      '@prompthon/promeo-renderer':
         specifier: workspace:^
         version: link:../renderer
-      '@prompthon/video-studio-core':
+      '@prompthon/promeo-studio-core':
         specifier: workspace:^
         version: link:../studio-core
       '@remotion/player':
@@ -111,7 +111,7 @@ importers:
 
   packages/encoder:
     dependencies:
-      '@prompthon/video-contracts':
+      '@prompthon/promeo-contracts':
         specifier: workspace:^
         version: link:../contracts
       fflate:
@@ -123,13 +123,13 @@ importers:
       '@file-viewer/ppt':
         specifier: 1.0.2
         version: 1.0.2
+      '@prompthon/promeo-contracts':
+        specifier: workspace:^
+        version: link:../contracts
       '@prompthon/promeo-encoder':
         specifier: workspace:^
         version: link:../encoder
-      '@prompthon/video-contracts':
-        specifier: workspace:^
-        version: link:../contracts
-      '@prompthon/video-renderer':
+      '@prompthon/promeo-renderer':
         specifier: workspace:^
         version: link:../renderer
       chart.js:
@@ -156,12 +156,12 @@ importers:
 
   packages/renderer:
     dependencies:
+      '@prompthon/promeo-contracts':
+        specifier: workspace:^
+        version: link:../contracts
       '@prompthon/promeo-encoder':
         specifier: workspace:^
         version: link:../encoder
-      '@prompthon/video-contracts':
-        specifier: workspace:^
-        version: link:../contracts
       '@remotion/lottie':
         specifier: 4.0.532
         version: 4.0.532(lottie-web@5.13.0)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)
@@ -187,7 +187,7 @@ importers:
 
   packages/studio-core:
     dependencies:
-      '@prompthon/video-contracts':
+      '@prompthon/promeo-contracts':
         specifier: workspace:^
         version: link:../contracts
 
@@ -199,7 +199,7 @@ importers:
       '@prompthon/promeo-encoder':
         specifier: workspace:*
         version: link:../../packages/encoder
-      '@prompthon/video-player':
+      '@prompthon/promeo-player':
         specifier: workspace:*
         version: link:../../packages/player
       react:

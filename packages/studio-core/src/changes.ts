@@ -9,7 +9,7 @@ import {
   type VideoChange,
   type VideoSnapshot,
   type VideoIssue,
-} from "@prompthon/video-contracts";
+} from "@prompthon/promeo-contracts";
 import { StudioError } from "./index.js";
 const equal = (a: unknown, b: unknown) =>
   JSON.stringify(a) === JSON.stringify(b);
@@ -97,7 +97,7 @@ export function applyLocalChange(
 export function replaceAssetRefs(
   document: VideoDocument,
   old: { id: string; version: string },
-  asset: import("@prompthon/video-contracts").AssetRef,
+  asset: import("@prompthon/promeo-contracts").AssetRef,
 ): VideoDocument {
   const walk = (value: any): any => {
     if (!value || typeof value !== "object") return value;

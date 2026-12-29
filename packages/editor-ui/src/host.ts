@@ -1,10 +1,10 @@
-import type { EditorServices, StudioHost, StorageBinding } from "@prompthon/video-studio-core";
+import type { EditorServices, StudioHost, StorageBinding } from "@prompthon/promeo-studio-core";
 import type {
   AssetRef,
   VideoChange,
   Publication,
   RendererRef,
-} from "@prompthon/video-contracts";
+} from "@prompthon/promeo-contracts";
 import {
   jsonRequest,
   VideoApiError,

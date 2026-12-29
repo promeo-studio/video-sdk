@@ -16,7 +16,7 @@ import {
   type VideoDocument,
   type Json,
   type SheetBlock,
-} from "@prompthon/video-contracts";
+} from "@prompthon/promeo-contracts";
 import { capturePackageHash } from "@prompthon/promeo-encoder";
 import {
   captureBatches,

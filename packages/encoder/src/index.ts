@@ -3,7 +3,7 @@ import {
   duration, importSubtitles, isSubtitleTrack, parseDocument, projectData,
   referencedAssets, segments, SUBTITLE_LIMIT, validateLottie,
   type AssetRef, type VideoDocument, type SceneData, scenes, nodeData, VIDEO_KINDS,
-} from "@prompthon/video-contracts";
+} from "@prompthon/promeo-contracts";
 
 export const PROMEO_EXTENSION = ".promeo";
 export const PROMEO_SHORT_EXTENSION = ".prv";

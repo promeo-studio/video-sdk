@@ -1,6 +1,6 @@
 import React from "react";
 import { createRoot } from "react-dom/client";
-import { ProjectViewer, fileKind, type MovieSource, type SceneHost, type PlayerTools } from "@prompthon/video-player";
+import { ProjectViewer, fileKind, type MovieSource, type SceneHost, type PlayerTools } from "@prompthon/promeo-player";
 import logo from "../brand/promeo.svg?url";
 
 declare global {

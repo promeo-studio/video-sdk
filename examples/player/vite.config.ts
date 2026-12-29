@@ -11,5 +11,5 @@ export default defineConfig({
       this.emitFile({ type: "asset", fileName, source: readFileSync("../../packages/player/dist/" + fileName) });
     },
   }],
-  optimizeDeps: { include: ["@prompthon/video-player > pptxviewjs", "@prompthon/video-player > @file-viewer/ppt"] },
+  optimizeDeps: { include: ["@prompthon/promeo-player > pptxviewjs", "@prompthon/promeo-player > @file-viewer/ppt"] },
 });

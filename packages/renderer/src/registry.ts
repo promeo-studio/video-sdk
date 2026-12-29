@@ -6,7 +6,7 @@ import {
   type AssetResolver,
   type SegmentData,
   type VideoDocument,
-} from "@prompthon/video-contracts";
+} from "@prompthon/promeo-contracts";
 export interface SegmentRendererProps {
   data: SegmentData;
   frame: number;

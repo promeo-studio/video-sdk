@@ -2,7 +2,7 @@ import {
   clone, createIssue, defaultLayer, defaultScene, defaultSegment, duration, id, isSubtitleTrack,
   parseDocument, projectData, scenes, segments, VIDEO_KINDS,
   type SegmentData, type VideoDocument,
-} from "@prompthon/video-contracts";
+} from "@prompthon/promeo-contracts";
 import { positionAt, presentationTimeline } from "./presentation-timeline.js";
 
 export type InsertContent = {

@@ -5,8 +5,8 @@ import {
   type VideoDocument,
   type AssetRef,
   type VideoChange,
-} from "@prompthon/video-contracts";
-import type { StudioHost, StorageBinding } from "@prompthon/video-studio-core";
+} from "@prompthon/promeo-contracts";
+import type { StudioHost, StorageBinding } from "@prompthon/promeo-studio-core";
 import { persist, stored } from "./storage.js";
 /** Materialize first; source identity and data are never changed by a destination failure. */
 export async function saveProjectCopy(

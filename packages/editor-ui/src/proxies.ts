@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import type { AssetRef } from "@prompthon/video-contracts";
-import type { EditorServices } from "@prompthon/video-studio-core";
+import type { AssetRef } from "@prompthon/promeo-contracts";
+import type { EditorServices } from "@prompthon/promeo-studio-core";
 
 const emptyUrls: Record<string, string> = Object.freeze({});
 

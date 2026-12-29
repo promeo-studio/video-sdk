@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import type {
   LocalWorkspaceInfo,
   S3Profile,
-} from "@prompthon/video-studio-core";
+} from "@prompthon/promeo-studio-core";
 import { jsonRequest } from "./transport.js";
 import { useI18n } from "./i18n.js";
 import { clearPreviewCache } from "./asset-preview.js";

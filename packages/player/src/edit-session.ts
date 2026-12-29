@@ -1,4 +1,4 @@
-import { duration, id, projectData, segments, updateNode, type VideoDocument } from "@prompthon/video-contracts";
+import { duration, id, projectData, segments, updateNode, type VideoDocument } from "@prompthon/promeo-contracts";
 import { insertContent, checkContent } from "./insert-content.js";
 import { positionAt, presentationTimeline } from "./presentation-timeline.js";
 

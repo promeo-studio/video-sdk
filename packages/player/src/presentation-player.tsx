@@ -1,7 +1,7 @@
 "use client";
 import React, { forwardRef, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { projectData } from "@prompthon/video-contracts";
-import { SectionPlayback, VideoPlayer, type PlayerRef } from "@prompthon/video-renderer/player";
+import { projectData } from "@prompthon/promeo-contracts";
+import { SectionPlayback, VideoPlayer, type PlayerRef } from "@prompthon/promeo-renderer/player";
 import type { VideoPlayerProps } from "./archive-player.js";
 import { navigatePresentation, PresentationNavigation, PresentationSurface,
   type PresentationDirection, type PresentationMoveKind } from "./presentation-navigation.js";

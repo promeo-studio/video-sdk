@@ -2,7 +2,7 @@ import {
   assertLayerPlacement, createIssue, defaultLayer, nodeData, overlappingLayerSegmentIds,
   parentId, parseDocument, VIDEO_KINDS, type LayerData, type SegmentData,
   type VideoDocument, type VideoIssue,
-} from "@prompthon/video-contracts";
+} from "@prompthon/promeo-contracts";
 import { studioStore } from "../../packages/editor-ui/src/storage.js";
 
 const projectId = "promeo-signal-study";

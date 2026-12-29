@@ -8,13 +8,13 @@ import {
   createDocument,
   id,
   type VideoDocument,
-} from "@prompthon/video-contracts";
-import type { RendererRegistry } from "@prompthon/video-renderer";
+} from "@prompthon/promeo-contracts";
+import type { RendererRegistry } from "@prompthon/promeo-renderer";
 import { VideoEditor } from "./editor.js";
 import { CommunityTransport, jsonRequest } from "./transport.js";
 import { importArchive, remapTeamAssets } from "./archive.js";
 import { applyTemplate } from "./templates.js";
-import { scenes } from "@prompthon/video-contracts";
+import { scenes } from "@prompthon/promeo-contracts";
 import { stored, persist } from "./storage.js";
 import { PromeoBrand } from "./brand.js";
 export function StudioWorkspace(

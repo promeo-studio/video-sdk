@@ -1,5 +1,5 @@
-import { id, type Cue } from "@prompthon/video-contracts";
-export { parseSrt } from "@prompthon/video-contracts";
+import { id, type Cue } from "@prompthon/promeo-contracts";
+export { parseSrt } from "@prompthon/promeo-contracts";
 export function scriptCues(script: string, fps: number, duration: number) {
   const lines = script
       .split(/\n+/)

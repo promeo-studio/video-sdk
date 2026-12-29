@@ -7,7 +7,7 @@ import {
   type SheetBlock,
   type Json,
   type PanelLayout,
-} from "@prompthon/video-contracts";
+} from "@prompthon/promeo-contracts";
 
 export interface CaptureSnapshot {
   revision: number;

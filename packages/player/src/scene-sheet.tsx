@@ -7,7 +7,7 @@ import {
   type Json,
   type SceneSheet,
   type SheetBlock,
-} from "@prompthon/video-contracts";
+} from "@prompthon/promeo-contracts";
 import { masteryGrade, requiresCorrectCapture, type SceneProgress } from "./scene-progress.js";
 import { AnswerReview,optionText } from "./capture-session.js";
 import { PlayerIcon } from "./player-icons.js";

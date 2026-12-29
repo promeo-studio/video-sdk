@@ -1,10 +1,10 @@
 "use client";
 import React, { createContext, forwardRef, useContext, useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
-import { importSubtitles, projectData, segments, subtitleTracks, SUBTITLE_LIMIT } from "@prompthon/video-contracts";
+import { importSubtitles, projectData, segments, subtitleTracks, SUBTITLE_LIMIT } from "@prompthon/promeo-contracts";
 import { PROMEO_EXTENSION, repackVideoArchive } from "@prompthon/promeo-encoder";
-import type { PlayableVideoArchive } from "@prompthon/video-renderer/archive";
-import { VideoPlayer, type PlayerRef } from "@prompthon/video-renderer/player";
+import type { PlayableVideoArchive } from "@prompthon/promeo-renderer/archive";
+import { VideoPlayer, type PlayerRef } from "@prompthon/promeo-renderer/player";
 import { PresentationPlayer } from "./presentation-player.js";
 import { PlayerIcon } from "./player-icons.js";
 import { fileKind } from "./formats.js";

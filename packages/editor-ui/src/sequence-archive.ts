@@ -1,7 +1,7 @@
 import { strFromU8, strToU8, unzipSync, zipSync } from "fflate";
-import { projectData, type VideoDocument } from "@prompthon/video-contracts";
-import { readVideoArchive, VIDEO_ARCHIVE_LIMIT } from "@prompthon/video-renderer/archive";
-import type { StudioHost } from "@prompthon/video-studio-core";
+import { projectData, type VideoDocument } from "@prompthon/promeo-contracts";
+import { readVideoArchive, VIDEO_ARCHIVE_LIMIT } from "@prompthon/promeo-renderer/archive";
+import type { StudioHost } from "@prompthon/promeo-studio-core";
 import { projectArchive } from "./archive.js";
 import { HostTransport } from "./host.js";
 

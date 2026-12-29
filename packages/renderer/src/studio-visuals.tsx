@@ -1,7 +1,7 @@
 import React, { useId } from "react";
 import {
   studioClip, type AssetResolver, type SegmentData, type StudioEffect, type StudioGrade, type StudioMask,
-} from "@prompthon/video-contracts";
+} from "@prompthon/promeo-contracts";
 import { clamp, keyframeValue } from "./motion.js";
 
 export function effectFilter(effects: StudioEffect[] = [], strength = 1) {

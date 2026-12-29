@@ -2,8 +2,8 @@ import React, { useEffect, useState } from "react";
 import {
   referencedAssets,
   type VideoDocument,
-} from "@prompthon/video-contracts";
-import type { StudioHost, StorageBinding } from "@prompthon/video-studio-core";
+} from "@prompthon/promeo-contracts";
+import type { StudioHost, StorageBinding } from "@prompthon/promeo-studio-core";
 import { stored, persist } from "./storage.js";
 import { saveProjectCopy } from "./local-copy.js";
 import { useI18n } from "./i18n.js";

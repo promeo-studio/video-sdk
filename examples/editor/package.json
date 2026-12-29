@@ -10,8 +10,8 @@
   "dependencies": {
     "react": "19.2.0",
     "react-dom": "19.2.0",
-    "@prompthon/video-editor-ui": "workspace:*",
-    "@prompthon/video-contracts": "workspace:*"
+    "@prompthon/promeo-editor-ui": "workspace:*",
+    "@prompthon/promeo-contracts": "workspace:*"
   },
   "devDependencies": {
     "vite": "^6.4.1"

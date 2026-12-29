@@ -1,4 +1,4 @@
-# @prompthon/video-player
+# @prompthon/promeo-player
 
 Embeddable Promeo Video Player for React 19. Play a complete `.prv` or `.promeo`, legacy `.prompthon.zip`
 or a protocol v1 or v2 JSON document inside another application. Uses the same
@@ -10,7 +10,7 @@ Composition as Studio and MP4 export, with Remotion pinned to 4.0.532.
 
 ```tsx
 import {useRef, useState} from 'react';
-import {VideoArchivePlayer, type PlayerRef} from '@prompthon/video-player';
+import {VideoArchivePlayer, type PlayerRef} from '@prompthon/promeo-player';
 
 function Preview() {
   const [file, setFile] = useState<File | null>(null);
@@ -48,7 +48,7 @@ Pass a stable `archiveKey` CryptoKey for protected projects. `importArchiveKey(r
 ## JSON documents and custom interfaces
 
 ```tsx
-import {VideoPlayer, VideoThumbnail} from '@prompthon/video-player';
+import {VideoPlayer, VideoThumbnail} from '@prompthon/promeo-player';
 
 <VideoPlayer document={document} resolveAsset={resolvePinnedAsset} registry={registry} />;
 <VideoThumbnail document={document} resolveAsset={resolvePinnedAsset} registry={registry} frame={30} />;
@@ -56,7 +56,7 @@ import {VideoPlayer, VideoThumbnail} from '@prompthon/video-player';
 
 The resolver is synchronous; the host obtains and refreshes version-pinned asset
 URLs before mounting. `VideoPlayer` and `VideoThumbnail` preserve the renderer's
-existing API. Existing `@prompthon/video-renderer/player` and `/archive` imports
+existing API. Existing `@prompthon/promeo-renderer/player` and `/archive` imports
 remain compatible.
 
 For a custom React interface, `useVideoArchive()` returns `status`, `source`,
@@ -76,7 +76,7 @@ return opened ? <VideoPlayer key={opened.key}
   resolveAsset={opened.playback.resolveAsset} /> : null;
 ```
 
-For non-React integrations, `@prompthon/video-player/archive` exports
+For non-React integrations, `@prompthon/promeo-player/archive` exports
 `VideoArchiveSession` with the same `open`, `close`, `getSnapshot` and `subscribe`
 API, plus `readVideoArchive` and `createArchivePlayback`. This entry imports no
 React. Call `close()` and unsubscribe when destroying a custom session. When
@@ -108,7 +108,7 @@ Keep playback rules and interface changes here so all builds use the same behavi
 Pass a File or Blob as the initial sample, or omit it for the drop zone. Pass a File for named projects so the reader can check the extension against the archive format.
 
 ```tsx
-import { ProjectViewer } from "@prompthon/video-player";
+import { ProjectViewer } from "@prompthon/promeo-player";
 
 <ProjectViewer sample={archiveBlob} />;
 ```
@@ -173,7 +173,7 @@ The [macOS adapter](../../wrapper/player/README.md#local-mcp) can reach the same
 ### Movies and PowerPoint
 
 The standard viewer accepts video and PowerPoint through Open, drag and drop or a named `File` in `sample`.
-Use `fileKind` and `mediaExtensions` from `@prompthon/video-player/formats` when building native file dialogs.
+Use `fileKind` and `mediaExtensions` from `@prompthon/promeo-player/formats` when building native file dialogs.
 The lower-level `VideoArchivePlayer` and archive reader continue to accept Promeo project archives only.
 
 * Movies play from a local URL. MP4, MOV, M4V, WebM, MKV and other containers depend on the available audio and video codecs. Space toggles playback, Left and Right seek five seconds, and Home and End seek to the ends. A host may supply a `MovieSource` with a seekable URL, name, byte size and optional local `convert()` callback. The SDK requests that callback only when it cannot decode a first frame. Saving embeds the selected or converted movie and any SRT track into a new project. The maximum size of a single saved asset is 550 MiB. Direct playback does not have this archive size limit.

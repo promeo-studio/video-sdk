@@ -1,7 +1,7 @@
 import {
   createDocument, createIssue, defaultLayer, defaultScene, defaultSegment, parseDocument,
   updateNode, segments, VIDEO_KINDS, type AssetRef, type VideoDocument, type ProjectData,
-} from "@prompthon/video-contracts";
+} from "@prompthon/promeo-contracts";
 import type { PortableVideoArchive } from "./archive.js";
 import { movieTypes } from "./formats.js";
 

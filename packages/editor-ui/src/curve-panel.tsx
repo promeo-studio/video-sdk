@@ -1,6 +1,6 @@
 import React, { useId, useRef, useState } from "react";
-import { keyframeValue } from "@prompthon/video-renderer";
-import type { Keyframe } from "@prompthon/video-contracts";
+import { keyframeValue } from "@prompthon/promeo-renderer";
+import type { Keyframe } from "@prompthon/promeo-contracts";
 import { useI18n } from "./i18n.js";
 
 export function CurvePanel({ properties, frames, onChange }: {

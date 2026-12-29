@@ -17,7 +17,7 @@ import {
   type SceneData,
   type SheetBlock,
   type VideoDocument,
-} from "@prompthon/video-contracts";
+} from "@prompthon/promeo-contracts";
 import { CaptureSettings, PolicySettings } from "./capture-settings.js";
 import { useI18n } from "./i18n.js";
 

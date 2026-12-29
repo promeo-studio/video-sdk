@@ -3,8 +3,8 @@ import { copyFile, readFile, writeFile } from "node:fs/promises";
 import { basename, join } from "node:path";
 import { packager } from "@electron/packager";
 import { VIDEO_ARCHIVE_LIMIT } from "@prompthon/promeo-encoder";
-import { mediaExtensions, movieTypes, slideTypes, maxSlideBytes } from "@prompthon/video-player/formats";
-import { playerToolDefinitions } from "@prompthon/video-player/webmcp";
+import { mediaExtensions, movieTypes, slideTypes, maxSlideBytes } from "@prompthon/promeo-player/formats";
+import { playerToolDefinitions } from "@prompthon/promeo-player/webmcp";
 
 if (process.platform !== "darwin") throw new Error("Build on macOS to sign the local app.");
 const root = import.meta.dirname;

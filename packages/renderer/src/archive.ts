@@ -1,4 +1,4 @@
-import type { AssetRef } from "@prompthon/video-contracts";
+import type { AssetRef } from "@prompthon/promeo-contracts";
 import { VideoArchiveError, type PortableVideoArchive } from "@prompthon/promeo-encoder";
 
 export {

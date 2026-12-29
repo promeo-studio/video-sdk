@@ -1,5 +1,5 @@
 import type { PlayerRef } from "@remotion/player";
-import type { ResolvedInteractionMarker } from "@prompthon/video-contracts";
+import type { ResolvedInteractionMarker } from "@prompthon/promeo-contracts";
 import type { SyntheticEvent } from "react";
 
 export type SectionHold = { frame: number; markerId?: string };

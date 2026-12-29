@@ -2,7 +2,7 @@ import scenesUrl from "../scenes.promeo?url";
 import React from "react";
 import logo from "../../wrapper/brand/promeo.svg?url";
 import { createRoot } from "react-dom/client";
-import { ProjectViewer } from "@prompthon/video-player";
+import { ProjectViewer } from "@prompthon/promeo-player";
 import sampleUrl from "../signal-study.prompthon.zip?url";
 import sectionsUrl from "../interactive-sections.prompthon.zip?url";
 

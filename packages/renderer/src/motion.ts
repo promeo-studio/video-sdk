@@ -3,7 +3,7 @@ import type {
   Keyframe,
   SegmentData,
   Transition,
-} from "@prompthon/video-contracts";
+} from "@prompthon/promeo-contracts";
 export const clamp = (n: number, min = 0, max = 1) =>
   Math.min(max, Math.max(min, n));
 export function ease(t: number, kind: Ease = "linear", bezier?: number[]) {

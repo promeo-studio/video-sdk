@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { studioClip, type AssetRef, type SegmentPlacement } from "@prompthon/video-contracts";
-import { keyframeValue } from "@prompthon/video-renderer";
+import { studioClip, type AssetRef, type SegmentPlacement } from "@prompthon/promeo-contracts";
+import { keyframeValue } from "@prompthon/promeo-renderer";
 import { useI18n } from "./i18n.js";
 
 type Peaks = { channels: [Float32Array, Float32Array]; duration: number };

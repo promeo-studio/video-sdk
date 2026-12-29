@@ -1,6 +1,6 @@
 "use client";
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { requiresLogin, type ScenePlacement } from "@prompthon/video-contracts";
+import { requiresLogin, type ScenePlacement } from "@prompthon/promeo-contracts";
 import { PlayerIcon } from "./player-icons.js";
 import { blockTitle } from "./scene-sheet.js";
 import { completion, initialProgress, scenePercent, type SceneProgress } from "./scene-progress.js";

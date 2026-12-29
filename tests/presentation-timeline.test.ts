@@ -81,7 +81,7 @@ test("web and desktop import the package viewer, including deck and caption cont
   for (const ext of [".prv", ".promeo", ".mp4", ".mov", ".ppt", ".pptx"]) assert.ok(markup.includes(ext));
   for(const name of ["../examples/player/main.tsx","../wrapper/player/main.tsx"]){
     const source = await readFile(new URL(name,import.meta.url),"utf8");
-    assert.match(source,/import \{[^}]*\bProjectViewer\b[^}]*\} from "@prompthon\/video-player"/);
+    assert.match(source,/import \{[^}]*\bProjectViewer\b[^}]*\} from "@prompthon\/promeo-player"/);
     assert.match(source,/<ProjectViewer\b/);
   }
   const player=renderToStaticMarkup(React.createElement(entry.PresentationPlayer,{document:deck(),resolveAsset:()=>""}));

@@ -1,6 +1,6 @@
 import {
   duration, resolveInteractionMarkers, scenes, segments, type ResolvedInteractionMarker, type VideoGraph,
-} from "@prompthon/video-contracts";
+} from "@prompthon/promeo-contracts";
 import type { PresentationPosition } from "./presentation-navigation.js";
 
 /** Page and build anchors always use the original composition clock, including overlaps. */

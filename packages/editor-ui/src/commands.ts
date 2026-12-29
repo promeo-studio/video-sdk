@@ -1,4 +1,4 @@
-import { keyframeValue } from "@prompthon/video-renderer";
+import { keyframeValue } from "@prompthon/promeo-renderer";
 import {
   clone,
   id,
@@ -25,7 +25,7 @@ import {
   type SegmentData,
   type LayerData,
   type SceneData,
-} from "@prompthon/video-contracts";
+} from "@prompthon/promeo-contracts";
 export function ensureSceneDuration(
   d: VideoDocument,
   layerId: string,

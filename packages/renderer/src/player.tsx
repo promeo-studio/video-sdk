@@ -2,7 +2,7 @@
 import React, { forwardRef, memo, useCallback, useMemo, useState } from "react";
 import { Player, Thumbnail, type PlayerRef } from "@remotion/player";
 import { Sequence } from "remotion";
-import { duration, projectData, scenes, resolveInteractionMarkers } from "@prompthon/video-contracts";
+import { duration, projectData, scenes, resolveInteractionMarkers } from "@prompthon/promeo-contracts";
 import { SectionControls } from "./section-controls.js";
 import { VideoComposition, type VideoCompositionProps } from "./composition.js";
 import { missingRenderers } from "./registry.js";

@@ -6,7 +6,7 @@ import * as reactDom from "react-dom";
 import * as reactDomClient from "react-dom/client";
 import * as remotion from "remotion";
 import * as noReact from "remotion/no-react";
-import type { RendererRegistry } from "@prompthon/video-renderer";
+import type { RendererRegistry } from "@prompthon/promeo-renderer";
 import { jsonRequest } from "./transport.js";
 export function useLocalRenderers(
   base: string,

@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import type { AssetRef } from "@prompthon/video-contracts";
+import type { AssetRef } from "@prompthon/promeo-contracts";
 import { useI18n } from "./i18n.js";
 type Preview = { image?: string; wave?: number[] };
 const previews = new Map<string, Preview>(),

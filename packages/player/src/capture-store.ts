@@ -7,7 +7,7 @@ import {
   type CaptureReceipt,
   type CaptureState,
   type Json,
-} from "@prompthon/video-contracts";
+} from "@prompthon/promeo-contracts";
 
 export interface SavedCapture {
   scope: string;

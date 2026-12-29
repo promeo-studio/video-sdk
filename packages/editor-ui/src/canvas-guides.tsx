@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { studioClip, type SegmentData, type StudioClip } from "@prompthon/video-contracts";
+import { studioClip, type SegmentData, type StudioClip } from "@prompthon/promeo-contracts";
 import { useI18n } from "./i18n.js";
 
 export function CanvasGuides({ display, data, onCrop, onMask }: {

@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState, type KeyboardEvent, type PointerEvent, type RefObject } from "react";
-import type { VideoDocument, VideoIssue } from "@prompthon/video-contracts";
+import type { VideoDocument, VideoIssue } from "@prompthon/promeo-contracts";
 import { projectLayerOrder, reorderLayer, type LayerDrop } from "./layer-order.js";
 
 interface Sorting {

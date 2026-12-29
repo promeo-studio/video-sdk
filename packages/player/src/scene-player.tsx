@@ -11,8 +11,8 @@ import {
   type PanelLayout,
   type ScenePlacement,
   type SheetBlock,
-} from "@prompthon/video-contracts";
-import { VideoPlayer, type PlayerRef } from "@prompthon/video-renderer/player";
+} from "@prompthon/promeo-contracts";
+import { VideoPlayer, type PlayerRef } from "@prompthon/promeo-renderer/player";
 import type { VideoPlayerProps } from "./archive-player.js";
 import { useVideoArchive } from "./use-video-archive.js";
 import {

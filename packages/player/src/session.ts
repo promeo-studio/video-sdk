@@ -2,7 +2,7 @@ import {
   readVideoArchive,
   createArchivePlayback,
   type PlayableVideoArchive,
-} from "@prompthon/video-renderer/archive";
+} from "@prompthon/promeo-renderer/archive";
 
 export type VideoArchiveSource = Blob | ArrayBuffer | Uint8Array;
 export interface OpenedVideoArchive {
