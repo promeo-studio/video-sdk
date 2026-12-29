@@ -222,3 +222,22 @@ pass its element as `directorySurface`. The Player places the directory and the
 picture in separate columns and keeps the directory open while jumping between slides.
 The host only supplies page titles, a seek callback, and optional theme colors.
 An unmounted/absent surface falls back to an inline directory.
+
+## Resume playback and local practice
+
+The SDK records the active Promeo project, stable Scene IDs, Scene-local frame and frame rate, local practice answers, and completion. Reopening restores the last checkpoint after an asynchronous read. Interacting before a checkpoint arrives keeps the viewer at their chosen position. The player saves during playback and on pause, seeking, page changes and normal exit. A browser or OS that kills the process can only recover the latest committed checkpoint.
+
+The browser defaults to IndexedDB. The bundled desktop app injects SQLite under its application data directory and runs database operations in a worker. A native host can import `createSQLitePlaybackProgressStore` from `@prompthon/promeo-player/sqlite` in its Node host and bridge the two methods to the renderer. The browser bundle imports no native SQLite code.
+
+```tsx
+<VideoArchivePlayer
+  source={lesson}
+  progressStore={hostStorage}
+  progressScope={viewerScope}
+  progressSync={hostSync}
+/>
+```
+
+`progressStore` accepts any `PlaybackProgressStore` with asynchronous `load` and `save`. Omit it for browser defaults or pass `false` for a preview. Supply a stable, opaque `progressScope` to separate viewers using one browser profile or app installation.
+
+`progressSync` is optional. Hosts such as Prompt Mirror can provide `pull` and `push` with their existing authorization and API. The player writes locally first, sends checkpoints in the background, and retries the latest durable checkpoint when it reopens or regains connectivity. Hosts should accept a checkpoint idempotently by `checkpointId` and keep the newest checkpoint for the key. A newer downloaded checkpoint can be restored before playback or interaction begins. Sync is for player progress and local practice data. Formal responses and scores use the separate Capture transport and receipts.

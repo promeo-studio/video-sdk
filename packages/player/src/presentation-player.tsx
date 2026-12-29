@@ -10,6 +10,8 @@ import { playbackStops, positionAt, presentationTarget, presentationTimeline } f
 import { controlsStyle } from "./controls-style.js";
 import { PlayerIcon } from "./player-icons.js";
 import { ScenePlayer, type SceneOptions } from "./scene-player.js";
+import type { PlaybackProgressOptions } from "./progress.js";
+import { useCompositionProgress } from "./composition-progress.js";
 import { Transport } from "./transport.js";
 import { PageDwell } from "./page-dwell.js";
 import { AgentHost, EditorContext, MarkerTools } from "./marker-tools.js";
@@ -22,8 +24,9 @@ const zh = {
 };
 
 /** One composition, one clock. Presentation controls never slice or re-time media. */
-const VideoPresentation = forwardRef<PlayerRef, VideoPlayerProps & { tools?: React.ReactNode }>(function PresentationPlayer(
-  { document: project, interactiveStops, controls = true, allowFullscreen = true, tools, ...props }, ref,
+const VideoPresentation = forwardRef<PlayerRef, VideoPlayerProps & PlaybackProgressOptions & { tools?: React.ReactNode }>(function PresentationPlayer(
+  { document: project, interactiveStops, controls = true, allowFullscreen = true, tools,
+    progressStore, progressScope, progressSync, onProgressError, ...props }, ref,
 ) {
   const timeline = useMemo(() => presentationTimeline(project.graph), [project.graph]);
   const { width, height, locale, fps } = projectData(project.graph);
@@ -32,6 +35,7 @@ const VideoPresentation = forwardRef<PlayerRef, VideoPlayerProps & { tools?: Rea
   const [waitingAt, setWaitingAt] = useState<number | null>(null);
   const waiting = waitingAt !== null;
   const [player, setPlayer] = useState<PlayerRef | null>(null);
+  useCompositionProgress(project, player, { progressStore, progressScope, progressSync, onProgressError });
   const [position, setPosition] = useState(() => ({ ...positionAt(timeline, 0), settled: false }));
   const [history, setHistory] = useState(() => ({ timeline, percentages: timeline.pages.map(() => 0) }));
   const [surface, setSurface] = useState<HTMLDivElement | null>(null);

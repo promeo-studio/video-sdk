@@ -1,6 +1,7 @@
 "use client";
 import React, { forwardRef, useEffect, useRef } from "react";
-import { VideoPlayer, type PlayerRef } from "@prompthon/promeo-renderer/player";
+import { VideoPlayer as CompositionPlayer, type PlayerRef } from "@prompthon/promeo-renderer/player";
+import { VideoPlayer } from "./document-player.js";
 import { missingRenderers } from "@prompthon/promeo-renderer";
 import type { PlayableVideoArchive } from "@prompthon/promeo-renderer/archive";
 import type { VideoArchiveSource } from "./session.js";
@@ -9,7 +10,7 @@ import { PresentationPlayer } from "./presentation-player.js";
 import { ScenePlayer, type SceneOptions } from "./scene-player.js";
 import { SubtitlePlayer } from "./subtitle-player.js";
 
-export type VideoPlayerProps = React.ComponentPropsWithoutRef<typeof VideoPlayer>;
+export type VideoPlayerProps = React.ComponentPropsWithoutRef<typeof CompositionPlayer>;
 export interface VideoArchivePlayerProps
   extends Omit<VideoPlayerProps, "document" | "resolveAsset">, SceneOptions {
   source: VideoArchiveSource | null;

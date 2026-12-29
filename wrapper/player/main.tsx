@@ -1,12 +1,14 @@
 import React from "react";
 import { createRoot } from "react-dom/client";
-import { ProjectViewer, fileKind, type MovieSource, type SceneHost, type PlayerTools } from "@prompthon/promeo-player";
+import { ProjectViewer, fileKind, type MovieSource, type SceneHost, type PlayerTools, type PlaybackProgressStore, PLAYBACK_PROGRESS_FLUSH_EVENT } from "@prompthon/promeo-player";
 import logo from "../brand/promeo.svg?url";
 
 declare global {
   interface Window {
     promeo: {
       open: () => void;
+      playbackProgress: PlaybackProgressStore;
+      onFlushPlaybackProgress: (listener: () => Promise<unknown>) => void;
       capture: NonNullable<SceneHost["capture"]>;
       currentActor: () => Promise<string | null>;
       login: () => Promise<void>;
@@ -20,9 +22,16 @@ declare global {
 const root = createRoot(document.getElementById("root")!);
 const sceneHost = { capture: window.promeo.capture, accountName: "Prompthon", currentActor: window.promeo.currentActor, login: window.promeo.login };
 const agent = {connect: (tools:PlayerTools) => window.promeo.connectAgent(tools.callTool)};
+window.promeo.onFlushPlaybackProgress(async () => {
+  const pending: Promise<void>[] = [];
+  window.dispatchEvent(new CustomEvent(PLAYBACK_PROGRESS_FLUSH_EVENT, {
+    detail: (work: Promise<void>) => pending.push(work),
+  }));
+  await Promise.allSettled(pending);
+});
 let request = 0;
 function display(sample?: Blob | MovieSource, error?: string) {
-  root.render(<ProjectViewer key={request} logo={logo} sample={sample} sceneHost={sceneHost} agent={agent} openProject={window.promeo.open}
+  root.render(<ProjectViewer key={request} logo={logo} sample={sample} sceneHost={sceneHost} progressStore={window.promeo.playbackProgress} agent={agent} openProject={window.promeo.open}
     windowControlsInset={102} openError={error} />);
 }
 display();

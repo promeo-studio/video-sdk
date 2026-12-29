@@ -1445,7 +1445,7 @@ function VideoEditorContent({
             <div className="vs-modal-body">
               {dialog === "sheet" && sceneId && <SceneSheetEditor document={document} sceneId={sceneId}
                 onEdit={edit} store={file => importAsset(file, transport)} preview={() => setDialog("scene-preview")}/>}
-              {dialog === "scene-preview" && <ScenePlayer document={document} registry={registry} resolveAsset={resolver}/>}
+              {dialog === "scene-preview" && <ScenePlayer document={document} registry={registry} resolveAsset={resolver} progressStore={false}/>}
               {dialog === "settings" && <WorkbenchSettings settings={view} onChange={setView}
                 services={editorServices} initial={settingsPage} workspace={workspaceSettings} />}
               {dialog === "export-setup" && advanced && <ExportOptions
