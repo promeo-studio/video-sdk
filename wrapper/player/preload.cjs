@@ -12,6 +12,15 @@ window.addEventListener("drop", event => {
 }, true);
 
 contextBridge.exposeInMainWorld("promeo", {
+  playbackProgress: {
+    load: key => ipcRenderer.invoke("playback-progress-load", key),
+    save: (key, checkpoint) => ipcRenderer.invoke("playback-progress-save", key, checkpoint),
+  },
+  onFlushPlaybackProgress: flush => {
+    ipcRenderer.on("flush-playback-progress", (_event, token) => {
+      Promise.resolve().then(flush).catch(() => {}).finally(() => ipcRenderer.send("playback-progress-flushed", token));
+    });
+  },
   capture: (projectId, releaseId, request) => ipcRenderer.invoke("scene-capture", projectId, releaseId, request),
   currentActor: () => ipcRenderer.invoke("scene-actor"),
   login: () => ipcRenderer.invoke("scene-login"),

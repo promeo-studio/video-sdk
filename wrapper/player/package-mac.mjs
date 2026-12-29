@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { copyFile, readFile, writeFile } from "node:fs/promises";
+import { copyFile, mkdir, readFile, writeFile } from "node:fs/promises";
 import { basename, join } from "node:path";
 import { packager } from "@electron/packager";
 import { VIDEO_ARCHIVE_LIMIT } from "@prompthon/promeo-encoder";
@@ -19,7 +19,13 @@ if (basename(documentIcon) === basename(icon)) throw new Error("Project files ne
 const types = metadata.extensions.map(ext => ext.slice(1));
 const uti = metadata.macOS.typeIdentifier;
 const runtime = { name: "promeo-player", productName: name, version, main: "main.cjs" };
-for (const file of ["main.cjs", "preload.cjs", "movie.cjs", "agent.cjs", "account.cjs"]) await copyFile(join(root, file), join(dir, file));
+for (const file of ["main.cjs", "preload.cjs", "movie.cjs", "agent.cjs", "account.cjs", "progress.cjs", "progress-worker.cjs"]) await copyFile(join(root, file), join(dir, file));
+const progressDir = join(dir, "progress");
+await mkdir(progressDir, { recursive: true });
+await writeFile(join(progressDir, "package.json"), JSON.stringify({ type: "module" }));
+for (const file of ["progress.js", "progress-sqlite.js"]) {
+  await copyFile(join(root, "../../packages/player/dist", file), join(progressDir, file));
+}
 const toolManifest = join(out, "player-tools.json");
 await writeFile(toolManifest, JSON.stringify({version, tools:playerToolDefinitions}));
 await writeFile(join(dir, "package.json"), JSON.stringify(runtime));

@@ -35,7 +35,8 @@ function Unlock({ error, onKey }: { error: Error; onKey: (key: CryptoKey) => voi
   </div>;
 }
 
-export function ProjectViewer({ sample = null, interactiveStops, logo, openProject, windowControlsInset, openError, agent = defaultAgent, sceneHost, renderBlock, onComplete }: SceneOptions & {
+export function ProjectViewer({ sample = null, interactiveStops, logo, openProject, windowControlsInset, openError, agent = defaultAgent, sceneHost, renderBlock, onComplete,
+  progressStore, progressScope, progressSync, onProgressError }: SceneOptions & {
   sample?: Blob | MovieSource | null; interactiveStops?: boolean; logo?: string; openProject?: () => void;
   agent?: PlayerAgent | false;
   /** Reserve space for a host window's native controls in the draggable title bar. */
@@ -144,7 +145,8 @@ export function ProjectViewer({ sample = null, interactiveStops, logo, openProje
           </header>
           <AgentHost.Provider value={agent}><SaveTarget.Provider value={saveTarget}>
             {input ? <MediaPlayer key={selection} input={input} onReady={ready} interactiveStops={interactiveStops} /> :
-            <VideoArchivePlayer sceneHost={sceneHost} renderBlock={renderBlock} onComplete={onComplete} source={archive instanceof Blob ? archive : null} archiveKey={archiveKey} controls subtitleControls presentationControls interactiveStops={interactiveStops}
+            <VideoArchivePlayer progressStore={progressStore} progressScope={progressScope} progressSync={progressSync}
+              onProgressError={onProgressError} sceneHost={sceneHost} renderBlock={renderBlock} onComplete={onComplete} source={archive instanceof Blob ? archive : null} archiveKey={archiveKey} controls subtitleControls presentationControls interactiveStops={interactiveStops}
               renderError={error => error instanceof VideoArchiveError &&
                 ["archive_key_required", "archive_auth_failed"].includes(error.code)
                 ? <Unlock key={error.code} error={error} onKey={setArchiveKey} />

@@ -28,6 +28,9 @@ import { blockTitle, SheetPanel, type SheetBlockProps } from "./scene-sheet.js";
 import { SheetDock } from "./scene-dock.js";
 import { SceneLogin, useSceneLogin } from "./scene-login.js";
 import { SceneDirectory, type ParentLevel, type DirectoryState } from "./scene-directory.js";
+import { sceneResumeMetadata, saveSceneProgress, restoreSceneProgress } from "./scene-resume.js";
+import { playbackRevision, usePlaybackProgress } from "./use-playback-progress.js";
+import type { PlaybackPageProgress, PlaybackProgress, PlaybackProgressOptions } from "./progress.js";
 import { SceneBar, SceneVideoBar } from "./scene-media.js";
 import { PageDwell } from "./page-dwell.js";
 import { PlayerIcon } from "./player-icons.js";
@@ -35,14 +38,23 @@ import { controlsStyle } from "./controls-style.js";
 import { AnswerReview, CaptureNotice, finishReviews, useCaptureSession, type CaptureSession } from "./capture-session.js";
 import { sceneStyle } from "./scene-style.js";
 
-export interface SceneOptions {
+export interface SceneOptions extends PlaybackProgressOptions {
   sceneHost?: SceneHost;
   renderBlock?: (props: SheetBlockProps) => React.ReactNode;
   onComplete?: () => void;
   tools?: React.ReactNode;
 }
 
+type SceneResume = {
+  cursor: string[];
+  completed: boolean;
+  pages: Map<string, () => PlaybackPageProgress | undefined>;
+  restored?: PlaybackProgress;
+  interacted: boolean;
+};
 interface LevelProps {
+  resume: SceneResume;
+  saveProgress(immediate?: boolean): void;
   input: VideoPlayerProps;
   options: SceneOptions;
   host: SceneHost;
@@ -63,7 +75,7 @@ interface LevelProps {
 }
 
 export const ScenePlayer = forwardRef<PlayerRef, VideoPlayerProps & SceneOptions>(function ScenePlayer(
-  { sceneHost = communitySceneHost, renderBlock, onComplete, tools, ...input },
+  { sceneHost = communitySceneHost, renderBlock, onComplete, tools, progressStore, progressScope, progressSync, onProgressError, ...input },
   ref,
 ) {
   const shell = useRef<HTMLDivElement>(null);
@@ -98,10 +110,29 @@ export const ScenePlayer = forwardRef<PlayerRef, VideoPlayerProps & SceneOptions
     [ref],
   );
   const { projectId, graph } = input.document;
-  const progress = useMemo(
-    () => new Map<string, SceneProgress>(),
-    [projectId, graph.revision, epoch, sceneHost, capture.release],
-  );
+  const revision = playbackRevision(input.document);
+  const scope = progressScope;
+  const resume = useMemo<SceneResume>(() => ({
+    cursor: [], completed: false, pages: new Map(), interacted: false,
+  }), [projectId, revision, scope, progressStore, progressSync]);
+  const checkpoint = usePlaybackProgress(projectId, revision, {
+    progressStore, progressScope: scope, progressSync, onProgressError,
+  }, () => {
+    if (!resume.cursor.length) return null;
+    const pages = new Map(resume.restored?.pages.map(page => [JSON.stringify(page.path), page]));
+    for (const [key, read] of resume.pages) {
+      const page = read();
+      if (page) pages.set(key, page);
+    }
+    return { cursor: resume.cursor, completed: resume.completed, pages: [...pages.values()] };
+  });
+  const progress = useMemo(() => {
+    resume.restored = checkpoint.restored;
+    resume.cursor = checkpoint.restored?.cursor ?? [];
+    resume.completed = checkpoint.restored?.revision === revision && checkpoint.restored.completed === true;
+    resume.pages.clear();
+    return new Map<string, SceneProgress>();
+  }, [resume, revision, checkpoint.restored, epoch, sceneHost]);
   const valid = useMemo(() => {
     try {
       parseDocument(input.document);
@@ -116,6 +147,8 @@ export const ScenePlayer = forwardRef<PlayerRef, VideoPlayerProps & SceneOptions
       className="pr-player"
       ref={shell}
       style={input.style}
+      onPointerDownCapture={() => { resume.interacted = true; checkpoint.touch(); }}
+      onKeyDownCapture={() => { resume.interacted = true; checkpoint.touch(); }}
       onKeyDown={(e) => {
         if (visible && e.key === "Escape" && !e.defaultPrevented && !e.nativeEvent.isComposing) {
           e.preventDefault();
@@ -126,7 +159,9 @@ export const ScenePlayer = forwardRef<PlayerRef, VideoPlayerProps & SceneOptions
     >
       <style>{controlsStyle + sceneStyle}</style>
       <ProjectLevel
-        key={JSON.stringify([projectId, graph.revision, epoch,capture.release])}
+        key={JSON.stringify([projectId, revision, epoch, scope, checkpoint.restored?.checkpointId])}
+        resume={resume}
+        saveProgress={checkpoint.changed}
         input={input}
         options={{ sceneHost, renderBlock, onComplete, tools }}
         host={sceneHost}
@@ -177,7 +212,7 @@ async function nestedBytes(asset: AssetRef, input: VideoPlayerProps) {
 }
 
 function ProjectLevel(props: LevelProps) {
-  const { input, parents, directory, ids, path, back, progress, options } = props;
+  const { input, parents, directory, ids, path, back, progress, options, resume, saveProgress } = props;
   const project = input.document;
   const { name, locale } = projectData(project.graph);
   const zh = /^zh/i.test(locale);
@@ -188,9 +223,17 @@ function ProjectLevel(props: LevelProps) {
   useEffect(() => {
     if ((props.capture.release && props.capture.identified) || ordered.some((item) => requiresLogin(item.data))) enableSession();
   }, [ordered, enableSession,props.capture.release,props.capture.identified]);
-  const [index, setIndex] = useState(0);
-  const [finished, setFinished] = useState(false);
-  const [autoPlay, setAutoPlay] = useState(!!input.autoPlay);
+  const prefix = path.length;
+  const savedPath = resume.restored?.cursor;
+  const matchesPath = path.every((id, i) => savedPath?.[i] === id);
+  const [index, setIndex] = useState(() => matchesPath ? Math.max(0, ordered.findIndex(page => page.issue.id === savedPath?.[prefix])) : 0);
+  const [finished, setFinished] = useState(!back && resume.completed && matchesPath &&
+    ordered.some(page => page.issue.id === savedPath?.[prefix]));
+  const [autoPlay, setAutoPlay] = useState(!resume.restored && !!input.autoPlay);
+  const metadata = useMemo(() => sceneResumeMetadata(project), [project]);
+  const savedPages = useMemo(() => new Map(resume.restored?.pages.map(page => [JSON.stringify(page.path), page])), [resume.restored]);
+  const opening = useRef(0);
+  const restoringChild = useRef(false);
   const [startAnimation, setStartAnimation] = useState(false);
   const [child, setChild] = useState<SheetBlock>();
   const nested = useVideoArchive();
@@ -201,6 +244,14 @@ function ProjectLevel(props: LevelProps) {
       mounted.current = false;
     };
   }, []);
+  for (const page of ordered) {
+    const address = [...path, page.issue.id];
+    const storedKey = JSON.stringify(address);
+    const saved = savedPages.get(storedKey);
+    if (saved && !progress.has(storedKey)) {
+      progress.set(storedKey, restoreSceneProgress(saved, page, metadata));
+    }
+  }
   const scene = ordered[index];
   const scenePath = [...path, scene.issue.id];
   const key = JSON.stringify(scenePath);
@@ -208,14 +259,16 @@ function ProjectLevel(props: LevelProps) {
   const state = progress.get(key)!;
   const states = ordered.map((item) => progress.get(JSON.stringify([...path, item.issue.id])));
   const parent = () => back?.(false);
-  const open = async (block: SheetBlock) => {
+  const open = async (block: SheetBlock, restoring = false) => {
+    const request = ++opening.current;
     if (ids.length >= MAX_PROJECT_LEVELS) throw new Error("Nested project depth exceeded");
     const bytes = await nestedBytes(blockAsset(block)!, input);
-    if (!mounted.current) return;
+    if (!mounted.current || request !== opening.current) return;
     const archive = await nested.open(bytes);
-    if (!mounted.current) return;
+    if (!mounted.current || request !== opening.current || (restoring && resume.interacted)) return;
     if (
       !archive ||
+      (restoring && archive.playback.document.projectId !== savedPath?.[prefix + 2]) ||
       ids.includes(archive.playback.document.projectId) ||
       !scenes(archive.playback.document.graph).length
     ) {
@@ -225,7 +278,36 @@ function ProjectLevel(props: LevelProps) {
     setAutoPlay(false);
     setStartAnimation(false);
     setChild(block);
+    if (!restoring) {
+      resume.cursor = [...scenePath, block.blockId, archive.playback.document.projectId,
+        scenes(archive.playback.document.graph)[0]!.issue.id];
+      saveProgress(true);
+    }
   };
+  useLayoutEffect(() => {
+    for (const page of ordered) {
+      const address = [...path, page.issue.id];
+      const storedKey = JSON.stringify(address);
+      resume.pages.set(storedKey, () => {
+        const state = progress.get(storedKey);
+        return state && saveSceneProgress(page, metadata, address, state);
+      });
+    }
+    if (!child && (!matchesPath || scene.issue.id !== savedPath?.[prefix] || resume.cursor.length <= scenePath.length)) {
+      resume.cursor = scenePath;
+    }
+  }, [child, index, metadata, ordered, progress, resume]);
+  useEffect(() => {
+    // Resolve each embedded project from its current parent page; a missing child leaves the parent playable.
+    if (finished || resume.interacted || restoringChild.current || !matchesPath || scene.issue.id !== savedPath?.[prefix]) return;
+    const block = scene.data.sheet?.blocks.find(block =>
+      block.prototypeId === "promeo" && block.blockId === savedPath[prefix + 1]);
+    if (block && (!requiresLogin(scene.data) || props.session.actor)) {
+      restoringChild.current = true;
+      void open(block, true).catch(() => { resume.cursor = scenePath; });
+    }
+    // This effect restores at most once per mounted level and signed-in identity.
+  }, [props.session.actor]);
   if (child && nested.loaded) {
     const playback = nested.loaded.playback;
     const leave = (completed: boolean) => {
@@ -233,6 +315,8 @@ function ProjectLevel(props: LevelProps) {
       else state.pendingAdvance = undefined;
       setChild(undefined);
       nested.close();
+      resume.cursor = scenePath;
+      saveProgress(true);
     };
     return (
       <ProjectLevel
@@ -247,6 +331,7 @@ function ProjectLevel(props: LevelProps) {
     );
   }
   const navigate: ViewProps["navigate"] = (target, play = false, animation) => {
+    opening.current++;
     if (target === ordered.length) {
       if (back) back(true);
       else {
@@ -259,6 +344,8 @@ function ProjectLevel(props: LevelProps) {
           props.capture.markExposed(revealed);
         }
         setFinished(true);
+        resume.completed = true;
+        saveProgress(true);
         options.onComplete?.();
       }
     } else {
@@ -272,7 +359,9 @@ function ProjectLevel(props: LevelProps) {
       }
       setAutoPlay(play);
       setStartAnimation(animation === 1);
+      resume.cursor = [...path, ordered[target]!.issue.id];
       setIndex(target);
+      saveProgress(true);
     }
   };
   return (
@@ -329,7 +418,10 @@ function ProjectLevel(props: LevelProps) {
               setFinished(false);
               setAutoPlay(false);
               setStartAnimation(false);
+              resume.completed = false;
+              resume.cursor = [...path, ordered[0]!.issue.id];
               setIndex(0);
+              saveProgress(true);
             }}
           >
             {zh ? "回顾内容" : "Review"}
@@ -451,12 +543,14 @@ function SceneView(props: ViewProps) {
     state.pendingAdvance = undefined;
     setWaiting(null);
   }, [state]);
+  const saveProgress = props.saveProgress;
   const onEnd = useCallback(() => {
+    saveProgress(true);
     deadline.current = Date.now() + dwell * 1000;
     setWaiting(dwell === Infinity ? null : dwell > 0 ? "timer" : "ready");
     setError("");
     refresh();
-  }, [dwell]);
+  }, [dwell, saveProgress]);
   useEffect(() => {
     if (waiting !== "timer") return;
     const handle = setTimeout(() => setWaiting("ready"), Math.max(0, deadline.current! - Date.now()));
@@ -477,6 +571,7 @@ function SceneView(props: ViewProps) {
     // First correct check on an intermediate page holds the feedback for the learner.
     let currentReady = ready;
     if (!automatic && canTryMastery && checkMasteryAnswers(scene.data,state)) {
+      saveProgress(true);
       refresh();
       const checked = completion(scene.data,scene.hasVideo,state);
       currentReady = !locked && checked.ready && !props.capture.loading;
@@ -506,6 +601,7 @@ function SceneView(props: ViewProps) {
         if(finishReviews(sheet!.blocks,input.document,state,items)) {
           props.capture.markExposed(items.filter(i=>i.reveal==="OnPageComplete" && state.revealed.has(i.blockId)));
           setReviewing(true);
+          saveProgress(true);
           return;
         }
       } else if (actor && !items.length) {
@@ -807,12 +903,13 @@ function SceneView(props: ViewProps) {
                   if (!parent.scene.data.completionRequirements?.includes("all-nested-projects")) break;
                   parent.state.passed = false;
                 }
+                saveProgress();
                 refresh();
               }}
               renderBlock={options.renderBlock}
               defaults={projectData(input.document.graph).captureDefaults}
               reviewing={reviewing}
-              repeat={()=>{state.passed=false;refresh();}}
+              repeat={()=>{state.passed=false;saveProgress(true);refresh();}}
             />
           )}
           {split && (
@@ -854,6 +951,7 @@ function SceneView(props: ViewProps) {
           step={step}
           startAnimation={startAnimation}
           onProgress={props.directory.visible ? refresh : undefined}
+          saveProgress={saveProgress}
           waiting={!!waiting && !last}
           onEnd={onEnd}
           stopWait={stopWait}

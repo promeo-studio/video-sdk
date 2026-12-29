@@ -94,6 +94,7 @@ export function SceneVideoBar({
   step,
   startAnimation,
   onProgress,
+  saveProgress,
   ...bar
 }: SceneBarProps & {
   input: VideoPlayerProps;
@@ -106,6 +107,7 @@ export function SceneVideoBar({
   step: (direction: PresentationDirection) => void;
   startAnimation: React.RefObject<boolean>;
   onProgress?: () => void;
+  saveProgress(immediate?: boolean): void;
   stopWait: () => void;
   onEnd: () => void;
 }) {
@@ -126,26 +128,34 @@ export function SceneVideoBar({
   }, [player, progress, end]);
   useLayoutEffect(() => {
     if (!player) return;
+    let reportedFrame = progress.frame;
     const remember = () => {
       progress.frame = player.getCurrentFrame();
       setFrame(progress.frame);
     };
     const tick = () => {
       remember();
-      if (!player.isPlaying() || progress.ended) return;
+      if (!player.isPlaying()) return;
+      reportedFrame = progress.frame;
+      saveProgress();
+      if (progress.ended) return;
       const played = Math.min(99, Math.floor((100 * progress.frame) / Math.max(end, 1)));
       if (played > progress.played) {
         progress.played = played;
         onProgress?.();
       }
     };
+    const checkpoint = () => { remember(); reportedFrame = progress.frame; saveProgress(true); };
+    const seeked = () => { if (player.getCurrentFrame() !== reportedFrame) checkpoint(); };
     player.addEventListener("frameupdate", tick);
-    player.addEventListener("seeked", remember);
+    player.addEventListener("seeked", seeked);
+    player.addEventListener("pause", checkpoint);
     return () => {
       player.removeEventListener("frameupdate", tick);
-      player.removeEventListener("seeked", remember);
+      player.removeEventListener("seeked", seeked);
+      player.removeEventListener("pause", checkpoint);
     };
-  }, [player, progress, end, onProgress]);
+  }, [player, progress, end, onProgress, saveProgress]);
 
   useLayoutEffect(() => {
     if (!player) return;

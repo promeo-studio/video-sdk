@@ -17,3 +17,7 @@ export { playerToolDefinitions, type PlayerTools, type ToolResult } from "./webm
 export { ScenePlayer, type SceneOptions } from "./scene-player.js";
 export { communitySceneHost, type SceneHost, type CaptureSnapshot } from "./scene-progress.js";
 export type { SheetBlockProps } from "./scene-sheet.js";
+export type { PlaybackProgress, PlaybackProgressKey, PlaybackProgressOptions, PlaybackProgressStore,
+  PlaybackProgressSync, PlaybackPageProgress, PlaybackQuestionProgress } from "./progress.js";
+export { createIndexedDBPlaybackProgressStore } from "./progress-indexeddb.js";
+export { PLAYBACK_PROGRESS_FLUSH_EVENT } from "./use-playback-progress.js";

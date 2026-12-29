@@ -6,6 +6,7 @@ const { randomUUID } = require("node:crypto");
 const { extensions, maxBytes, maxSlideBytes, movieTypes, slideTypes } = require("./project.json");
 const { convertMovie, streamMovie } = require("./movie.cjs");
 const { installAccount } = require("./account.cjs");
+const { installProgress } = require("./progress.cjs");
 const { servePlayer } = require("./agent.cjs");
 let clearAgent;
 
@@ -16,6 +17,7 @@ const origin = "https://promeo-player.invalid";
 const home = origin + "/index.html";
 const accepts = path => isAbsolute(path) && extensions.includes(extname(path).toLowerCase().slice(1));
 let window;
+let bindProgressClose;
 let ready = false;
 let pending = process.argv.slice(1).find(accepts);
 let current;
@@ -79,6 +81,7 @@ function showWindow() {
       preload: join(__dirname, "preload.cjs"), sandbox: true, contextIsolation: true, nodeIntegration: false,
     },
   });
+  bindProgressClose?.(window);
   window.webContents.setWindowOpenHandler(() => ({ action: "deny" }));
   window.webContents.on("will-navigate", e => e.preventDefault());
   window.once("ready-to-show", () => window?.show());
@@ -111,6 +114,7 @@ function start() {
   app.whenReady().then(() => {
     if (process.platform === "darwin") clearAgent = servePlayer(app, ipcMain, fromViewer);
     installAccount({ BrowserWindow, ipcMain, session }, fromViewer, () => window);
+    bindProgressClose = installProgress(app, ipcMain, fromViewer);
     nativeTheme.themeSource = "dark";
     // Serve only the packaged viewer and one host-selected project. The renderer
     // cannot send a filesystem path or request another file via this protocol.

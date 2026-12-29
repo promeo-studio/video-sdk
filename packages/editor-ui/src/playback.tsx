@@ -29,7 +29,7 @@ function PlaybackContent({
   draft = false,
   interactiveStops,
   registry,
-  sceneHost, renderBlock, onComplete,
+  sceneHost, renderBlock, onComplete, progressStore, progressScope, progressSync, onProgressError,
 }: SceneOptions & {
   projectId: string;
   base?: string;
@@ -114,6 +114,8 @@ function PlaybackContent({
             <PresentationPlayer
               document={data}
               sceneHost={sceneHost} renderBlock={renderBlock} onComplete={onComplete}
+              progressStore={draft ? false : progressStore} progressScope={progressScope}
+              progressSync={progressSync} onProgressError={onProgressError}
               interactiveStops={interactiveStops}
               sectionLabels={{ previous: tr("Previous"), next: tr("Next") }}
               resolveAsset={(a) => urls[`${a.id}@${a.version}`] ?? ""}
