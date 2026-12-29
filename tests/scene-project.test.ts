@@ -21,8 +21,9 @@ import {
 import { encodeVideoArchive, readVideoArchive, repackVideoArchive } from "../packages/encoder/src/index.js";
 import { directorySize, SceneDirectory, SceneLockNotice } from "../packages/player/src/scene-directory.js";
 import { sheetPlacement, sheetTarget } from "../packages/player/src/scene-dock.js";
+import { SheetPanel } from "../packages/player/src/scene-sheet.js";
 import {
-  captureSnapshot,
+  captureSnapshot, checkMasteryAnswers,
   completion,
   initialProgress,
   reachablePage,
@@ -350,4 +351,70 @@ test("the scene footer uses the presentation controls across video, reading and 
   for (const page of [render(project(plain)), render(project(field))]) {
     assert.doesNotMatch(footer(page), /promeo-seek|promeo-transport|data-nav-kind="step"|promeo-dwell/);
   }
+});
+
+test("opt-in local mastery requires a correct answer; ordinary required responses and optional reflection retain their behavior", () => {
+  const mastery: SheetBlock = {
+    blockId: "mastery", prototypeId: "quiz_single_choice", schemaVersion: 1,
+    preset: { question: "Which?", required: true },
+    metadata: { mastery: true, captureField: { questionId: "m", optionsById: {a:"A",b:"B"}, optionOrder:["a","b"], answerKey:{correctOptionIds:["b"]}, overrides:{capture:"Local",reveal:"Never",resubmission:"Multiple"} } }
+  };
+  const scene = {...defaultScene("Mastery",0), durationInFrames:0, sheet:sheet(mastery), completionRequirements:["all-required-captures"] as const};
+  const s = {...scene,completionRequirements:[...scene.completionRequirements]};
+  const progress=initialProgress();
+  assert.equal(completion(s,false,progress).ready,false);
+  progress.answers.set("mastery","a");
+  assert.equal(completion(s,false,progress).ready,false);
+  assert.equal(checkMasteryAnswers(s,progress),true);
+  assert.equal(completion(s,false,progress).ready,false);
+  progress.answers.set("mastery","b");
+  progress.masteryChecked.delete("mastery");
+  assert.equal(completion(s,false,progress).ready,false);
+  assert.equal(checkMasteryAnswers(s,progress),true);
+  assert.equal(completion(s,false,progress).ready,true);
+  progress.answers.set("mastery","a");
+  progress.masteryChecked.delete("mastery");
+  assert.equal(completion(s,false,progress).ready,false);
+  mastery.metadata!.mastery=false;
+  assert.equal(completion(s,false,progress).ready,true);
+  mastery.metadata!.mastery=true;
+  mastery.preset.required=false;
+  assert.equal(completion(s,false,initialProgress()).ready,true);
+});
+
+test("multi-select mastery accepts only the exact set regardless of order", () => {
+ const block:SheetBlock={blockId:"multi",prototypeId:"quiz_multi_choice",schemaVersion:1,preset:{question:"Choose all",required:true},metadata:{mastery:true,captureField:{questionId:"multi-q",optionsById:{a:"A",b:"B",c:"C"},optionOrder:["a","b","c"],answerKey:{correctOptionIds:["a","c"]},overrides:{capture:"Local",reveal:"Never",resubmission:"Multiple"}}}};
+ const scene={...defaultScene("multi",0),durationInFrames:0,sheet:sheet(block),completionRequirements:["all-required-captures"] as ["all-required-captures"]};
+ const p=initialProgress();
+ for(const [v,expected] of [[[],false],[["a"],false],[["a","b","c"],false],[["a","a"],false],[["a","c"],true],[["c","a"],true]] as const){
+  p.answers.set("multi",[...v]);p.masteryChecked.delete("multi");
+  assert.equal(completion(scene,false,p).ready,false);
+  checkMasteryAnswers(scene,p);assert.equal(completion(scene,false,p).ready,expected);
+ }
+});
+
+test("selecting answers never exposes correctness before a forward-action check; reflections have no wrong choice", () => {
+ const require = createRequire(new URL("../packages/player/package.json", import.meta.url));
+ const {createElement}=require("react");
+ const {renderToStaticMarkup}=require("react-dom/server");
+ const q:SheetBlock={blockId:"q",prototypeId:"quiz_multi_choice",schemaVersion:1,preset:{question:"Select all",required:true},
+ metadata:{mastery:true,localFeedback:{a:"A explanation",b:"B explanation",c:"C explanation"},captureField:{questionId:"q1",optionsById:{a:"Alpha",b:"Beta",c:"Gamma"},optionOrder:["a","b","c"],answerKey:{correctOptionIds:["a","c"]},overrides:{capture:"Local",reveal:"Never",resubmission:"Multiple"}}}};
+ const reflect:SheetBlock={blockId:"r",prototypeId:"survey_single_choice",schemaVersion:1,preset:{question:"Reflect",required:false},
+ metadata:{lessonMode:"Local choice",captureField:{questionId:"r1",optionsById:{a:"A",b:"B"},optionOrder:["a","b"],overrides:{capture:"Local",reveal:"Never",resubmission:"Multiple"}}}};
+ const scene={...defaultScene("mastery",0),durationInFrames:0,sheet:sheet(q,reflect),completionRequirements:["all-required-captures"] as ["all-required-captures"]};
+ const progress=initialProgress();
+ const markup=()=>renderToStaticMarkup(createElement(SheetPanel,{sheet:scene.sheet,locale:"en",progress,resolveAsset:noAsset,change(){},openProject(){}}));
+ progress.answers.set("q",["a"]);
+ assert.doesNotMatch(markup(),/Incorrect|Correct|Try again|A explanation/);
+ assert.match(markup(),/There is no wrong choice/);
+ assert.equal(completion(scene,false,progress).ready,false);
+ checkMasteryAnswers(scene,progress);
+ assert.match(markup(),/Incorrect · Try again/);
+ assert.match(markup(),/A explanation/);
+ progress.answers.set("q",["a","c"]);progress.masteryChecked.delete("q");
+ assert.doesNotMatch(markup(),/Incorrect|Correct|Try again|C explanation/);
+ assert.equal(completion(scene,false,progress).ready,false);
+ checkMasteryAnswers(scene,progress);
+ assert.match(markup(),/>Correct</);
+ assert.equal(completion(scene,false,progress).ready,true);
 });

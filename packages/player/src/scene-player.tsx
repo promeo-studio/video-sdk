@@ -18,7 +18,7 @@ import { useVideoArchive } from "./use-video-archive.js";
 import {
   communitySceneHost,
   captureSnapshot,
-  completion,
+  completion, requiresCorrectCapture, masteryGrade, checkMasteryAnswers,
   initialProgress,
   reachablePage,
   type SceneHost,
@@ -424,6 +424,13 @@ function SceneView(props: ViewProps) {
     }
   },[items,props.capture.restore,state,props.capture.release]);
   const ready = !locked && status.ready && !props.capture.loading;
+  const pendingMastery = status.pending.filter(requiresCorrectCapture);
+  const canTryMastery = !locked && status.mediaReady && pendingMastery.length > 0 && !props.capture.loading;
+  const masteryMessage = () => {
+    const wrong = pendingMastery.some(block => state.masteryChecked.has(block.blockId) && masteryGrade(block, state.answers.get(block.blockId)) === false);
+    return wrong ? (zh ? "回答错误，请重试。" : "Incorrect. Try again.") :
+      (zh ? "请先正确回答本页问题。" : "Choose the correct answer to continue.");
+  };
   const limit = reachablePage(index, ready, props.states);
   const vertical = (!verticalOverride && narrow) || layout.direction === "vertical";
   const changeLayout = (patch: Partial<PanelLayout>) => {
@@ -466,7 +473,23 @@ function SceneView(props: ViewProps) {
   };
   const advance = async (automatic = false, target = index + 1, animation?: 1) => {
     if (locked || busy || advancing.current || !active.current) return;
-    if (!ready || (target > limit && !last)) {
+    // Check only on an explicit forward action, never on selection or timer.
+    // First correct check on an intermediate page holds the feedback for the learner.
+    let currentReady = ready;
+    if (!automatic && canTryMastery && checkMasteryAnswers(scene.data,state)) {
+      refresh();
+      const checked = completion(scene.data,scene.hasVideo,state);
+      currentReady = !locked && checked.ready && !props.capture.loading;
+      if (!currentReady) {
+        setError(masteryMessage());
+        locate();
+        return;
+      }
+      setError("");
+      if (!last) return;
+    }
+    if (!currentReady || (target > limit && !last)) {
+      if (canTryMastery) setError(masteryMessage());
       locate();
       return;
     }
@@ -570,6 +593,8 @@ function SceneView(props: ViewProps) {
       stepRef.current?.(direction);
     } else if (!status.mediaReady) {
       setError(zh ? "请先播放到本页视频结束，再继续。" : "Play this page’s video through to the end to continue.");
+    } else if (canTryMastery) {
+      void advance();
     } else if (status.pending.length) {
       const block = status.pending[0]!;
       const title = blockTitle(block, locale);
@@ -633,7 +658,7 @@ function SceneView(props: ViewProps) {
     count: ordered.length,
     busy,
     previous: () => select(index - 1),
-    next: !last && ready ? () => void advance() : undefined,
+    next: !last && (ready || canTryMastery) ? () => void advance() : undefined,
   };
   const tools = (
     <>
@@ -641,7 +666,7 @@ function SceneView(props: ViewProps) {
         <button
           type="button"
           className="pr-primary"
-          disabled={busy || !ready}
+          disabled={busy || (!ready && !canTryMastery)}
           onClick={() => void advance()}
         >
           {props.back ? (zh ? "完成并返回" : "Finish & return") : zh ? "完成" : "Finish"}

@@ -8,7 +8,7 @@ import {
   type SceneSheet,
   type SheetBlock,
 } from "@prompthon/video-contracts";
-import type { SceneProgress } from "./scene-progress.js";
+import { masteryGrade, requiresCorrectCapture, type SceneProgress } from "./scene-progress.js";
 import { AnswerReview,optionText } from "./capture-session.js";
 import { PlayerIcon } from "./player-icons.js";
 
@@ -131,6 +131,9 @@ function PortableBlock({ block, locale, value, onCapture, resolveAsset }: SheetB
             {title}
             {p.required ? " *" : ""}
           </legend>
+          {multiple && requiresCorrectCapture(block) && <small>{zh?"请选择所有正确选项":"Select all that apply."}</small>}
+          {block.metadata?.lessonMode==="Local choice" && kind.startsWith("survey_") && !field?.answerKey &&
+            <small>{zh?"没有错误选项。请选择任一选项，或直接继续。":"There is no wrong choice. Choose any option or continue without answering."}</small>}
           {options.map((option, i) => {
             const key=field?.optionOrder[i] ?? i;
             return <label key={key}>
@@ -143,6 +146,7 @@ function PortableBlock({ block, locale, value, onCapture, resolveAsset }: SheetB
                   )
                 }
               />
+              {requiresCorrectCapture(block) && <b>{String.fromCharCode(65+i)}.</b>}
               {text(option)}
             </label>;
           })}
@@ -201,6 +205,13 @@ export function SheetPanel({
           const reviewingAnswer=progress.revealed.has(id) && !progress.resubmit.has(id);
           const recorded=policy && policy.capture!=="Local" && progress.committed.has(id) && !progress.resubmit.has(id);
           const frozen=!!policy && (recorded || reviewingAnswer || reviewing);
+          const currentValue=progress.answers.get(id);
+          const grade=progress.masteryChecked.has(id) ? masteryGrade(block,currentValue) : null;
+          const feedback=block.metadata?.localFeedback;
+          const selectedKeys=typeof currentValue==="string"?[currentValue]:Array.isArray(currentValue)?currentValue.filter((x):x is string=>typeof x==="string"):[];
+          const explanations=feedback && typeof feedback==="object" && !Array.isArray(feedback)
+            ? selectedKeys.map(key=>({key,text:label(feedback[key],locale)})).filter(entry=>entry.text)
+            : [];
           const props: SheetBlockProps = {
             block,
             locale,
@@ -209,6 +220,7 @@ export function SheetPanel({
             onCapture: (value) => {
               if (frozen || !captureKey(block)) return;
               progress.answers.set(id, value);
+              progress.masteryChecked.delete(id);
               progress.revision++;
               progress.passed = false;
               change();
@@ -236,6 +248,14 @@ export function SheetPanel({
               ) : (
                 <div inert={frozen}>{renderBlock?.(props) ?? <PortableBlock {...props} />}</div>
               )}
+              {block.metadata?.lessonMode==="Local choice" && grade===null && explanations.length>0 &&
+                <div role="status" className="pr-mastery-feedback reflection">
+                  {explanations.map(entry=><p key={entry.key}>{entry.text}</p>)}
+                </div>}
+              {grade!==null && <div role="status" aria-live="polite" className={"pr-mastery-feedback "+(grade?"correct":"incorrect")}>
+                <strong>{grade?(zh?"正确":"Correct"):(zh?"错误 · 请重试":"Incorrect · Try again")}</strong>
+                {explanations.map(entry=><p key={entry.key}>{block.prototypeId.endsWith("multi_choice") && field ? String.fromCharCode(65 + field.optionOrder.indexOf(entry.key))+". " : ""}{entry.text}</p>)}
+              </div>}
               {reviewingAnswer && progress.reviews.has(id) &&
                 <AnswerReview {...progress.reviews.get(id)!}/>}
               {recorded && !reviewingAnswer && <small>{zh?"已作答":"Answered"}</small>}
@@ -243,6 +263,7 @@ export function SheetPanel({
                 <button type="button" className="pr-repeat" onClick={()=>{
                   progress.resubmit.add(id);
                   progress.answers.delete(id);
+                  progress.masteryChecked.delete(id);
                   progress.revision++;
                   repeat?.();
                 }}>{policy.capture==="Local" ? (zh?"再练一次":"Practice again") : (zh?"再次作答":"Answer again")}</button>}

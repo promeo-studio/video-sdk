@@ -158,6 +158,11 @@ export const sceneStyle = `
 .pr-player .pr-repeat {margin-top:8px}
 .pr-sheet select {font:inherit;color:#162e28;background:white;padding:9px 12px;max-width:100%;border:1px solid #a4b4b0;border-radius:8px}
 .pr-sheet fieldset {padding:0;border:0;margin:0}
+.pr-mastery-feedback {border-left:4px solid #b8734d;border-radius:7px;margin:12px 0 4px;padding:10px 14px;background:#2f211c;color:#ffe2cf}
+.pr-mastery-feedback.correct {border-color:#83f3be;background:#163b2f;color:#d1fae5}
+.pr-mastery-feedback.reflection {border-color:#8ca9bb;background:#243543;color:#e9f3fa}
+.pr-mastery-feedback p {margin:4px 0 0}
+
 .pr-sheet legend {padding:0;font-weight:650}
 .pr-sheet fieldset label {display:flex;gap:9px;cursor:pointer}
 .pr-sheet [role=alert]{color:#942d21}
